@@ -28,7 +28,11 @@ const securityHeaders = [
   // El filtro XSS heredado está deprecado y puede introducir vulnerabilidades;
   // la guía moderna (OWASP) es desactivarlo y confiar en el CSP.
   { key: "X-XSS-Protection", value: "0" },
-  // Content Security Policy — 'unsafe-inline' needed for Tailwind + theme detection script
+  // Content Security Policy — 'unsafe-inline' en script-src sigue siendo necesario: Next emite scripts
+  // inline (self.__next_f.push, payload RSC) cuyo contenido cambia por página, así que
+  // no se pueden cubrir con hashes estáticos, y un nonce obliga a render dinámico
+  // (rompe SSG/ISR de /ruta/*, blog, etc.). El script de tema ya es externo (/theme.js).
+  // Plan futuro: CSP con nonce solo para /admin vía proxy.ts
   {
     key: "Content-Security-Policy",
     value: [
@@ -51,6 +55,7 @@ const securityHeaders = [
       "form-action 'self'",
       "object-src 'none'",
       "manifest-src 'self'",
+      "upgrade-insecure-requests",
     ].join("; ")
   }
 ];
