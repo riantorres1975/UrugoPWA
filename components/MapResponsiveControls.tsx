@@ -75,7 +75,7 @@ export function DesktopMapSidebar({
 }) {
   return (
     <aside
-      className={`relative z-30 hidden h-full shrink-0 flex-col border-r ov-border bg-[var(--brand-header)] lg:flex ${width == null ? "lg:w-[420px]" : ""}`}
+      className={`map-sidebar relative z-30 hidden h-full shrink-0 flex-col border-r ov-border bg-[var(--brand-header)] lg:flex ${width == null ? "lg:w-[420px]" : ""}`}
       style={width != null ? { width: `${width}px` } : undefined}
     >
       <div className="ov-border flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-5 py-3">

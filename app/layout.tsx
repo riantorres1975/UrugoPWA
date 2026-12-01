@@ -72,6 +72,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0c110a",
+  // Necesario para que env(safe-area-inset-*) funcione en iPhone con notch/barra inferior.
+  viewportFit: "cover",
   // Con teclado abierto, Android Chrome encoge el viewport en vez de panear:
   // los paneles anclados abajo (chat, sheets) quedan visibles sobre el teclado.
   interactiveWidget: "resizes-content"
