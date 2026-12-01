@@ -110,12 +110,12 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   border-radius: 6px;
   border: 1px solid var(--ov-border2);
   color: var(--ov-text);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 

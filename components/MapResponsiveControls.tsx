@@ -47,7 +47,7 @@ function ModeButton({
       aria-pressed={isHighlighted}
       title={isHighlighted ? "Modo: todas destacadas" : "Modo: todas visibles"}
     >
-      <Layers className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="hidden text-[11px] font-semibold min-[350px]:inline">{isHighlighted ? "Normal" : "Resaltar"}</span>
+      <Layers className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="text-xs font-semibold">{isHighlighted ? "Normal" : "Resaltar"}</span>
     </button>
   );
 }

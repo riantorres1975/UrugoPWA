@@ -78,7 +78,7 @@ export default function RoutePlannerSearch({
             <button
               type="button"
               onClick={() => onRepeatTrip(lastTrip)}
-              className="ov-pill inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-lima/45 px-3 text-xs font-bold text-lima transition hover:border-lima/70 active:scale-[0.97]"
+              className="ov-pill inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-lima/45 px-3 text-xs font-bold text-lima transition hover:border-lima/70 active:scale-[0.97]"
               aria-label={`Repetir tu último viaje a ${lastTrip.destinationLabel ?? "tu destino anterior"}`}
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3 shrink-0" aria-hidden="true">
@@ -93,7 +93,7 @@ export default function RoutePlannerSearch({
               key={destination}
               type="button"
               onClick={() => onDestinationSelect(destination)}
-              className="ov-text ov-pill ov-border inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition hover:text-lima active:scale-[0.97]"
+              className="ov-text ov-pill ov-border inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition hover:text-lima active:scale-[0.97]"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-3 w-3 shrink-0 text-lima" aria-hidden="true">
                 <path d="M12 21s6-5.7 6-11a6 6 0 1 0-12 0c0 5.3 6 11 6 11Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

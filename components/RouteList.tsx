@@ -98,7 +98,7 @@ const RouteItem = memo(function RouteItem({
     <li style={{ contentVisibility: "auto", containIntrinsicSize: "0 72px" }}>
       {showFavoritesHeader && (
         <div className="flex items-center gap-2 pb-1 pt-0.5" aria-hidden="true">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-lima">
+          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
             <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
               <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z" />
             </svg>
@@ -110,7 +110,7 @@ const RouteItem = memo(function RouteItem({
       {showDivider && (
         <div className="flex items-center gap-2 pb-2 pt-1" aria-hidden="true">
           <span className="flex-1 border-t border-slate-200/70 dark:border-slate-700/70" />
-          <span className="ov-text-muted text-[10px] font-medium uppercase tracking-widest" style={{ color: "var(--ov-text-muted)" }}>
+          <span className="ov-text-muted text-xs font-medium uppercase tracking-widest" style={{ color: "var(--ov-text-muted)" }}>
             Otras rutas
           </span>
           <span className="flex-1 border-t border-slate-200/70 dark:border-slate-700/70" />
@@ -144,7 +144,7 @@ const RouteItem = memo(function RouteItem({
         <span className="w-1 self-stretch rounded-full" style={{ backgroundColor: route.color }} />
         <span className="ml-3 flex flex-1 items-center gap-3">
           {isNearby ? (
-            <span className="flex h-7 w-7 shrink-0 flex-col items-center justify-center rounded-full bg-lima/15 text-[10px] font-bold leading-none text-lima">
+            <span className="flex h-7 w-7 shrink-0 flex-col items-center justify-center rounded-full bg-lima/15 text-xs font-bold leading-none text-lima">
               #{(nearbyRank ?? 0) + 1}
             </span>
           ) : null}
@@ -159,7 +159,7 @@ const RouteItem = memo(function RouteItem({
               return destino ? (
                 <>
                   <span className="ov-text block truncate font-display text-sm font-bold">{destino}</span>
-                  <span className="ov-text-muted block text-[11px]">
+                  <span className="ov-text-muted block text-xs">
                     <span className="font-semibold">{route.ruta}</span>
                     <span className="mx-1.5 opacity-40">·</span>
                     {isLandmarkMatch && matchedLandmark
@@ -170,7 +170,7 @@ const RouteItem = memo(function RouteItem({
               ) : (
                 <>
                   <span className="ov-text block font-display text-sm font-bold">{route.nombre}</span>
-                  <span className="ov-text-muted block text-[11px]">
+                  <span className="ov-text-muted block text-xs">
                     {isLandmarkMatch && matchedLandmark
                       ? <span className="text-teal-400">Pasa por: {matchedLandmark.charAt(0).toUpperCase() + matchedLandmark.slice(1)}</span>
                       : availability}
@@ -183,31 +183,31 @@ const RouteItem = memo(function RouteItem({
 
         <span className="ml-2 flex items-center gap-1.5">
           {isLandmarkMatch && (
-            <span className="rounded-full bg-teal-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-teal-400">
+            <span className="rounded-full bg-teal-500/10 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-teal-400">
               POR AQUÍ
             </span>
           )}
           {isNearby && !isSelected && (
-            <span className="rounded-full bg-lima/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-lima">
+            <span className="rounded-full bg-lima/10 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-lima">
               CERCANA
             </span>
           )}
           {isBestSuggestion && (
-            <span className="rounded-full bg-lima/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-lima">
+            <span className="rounded-full bg-lima/10 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-lima">
               MEJOR
             </span>
           )}
           {isAlternativeSuggestion && (
-            <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-400">
+            <span className="rounded-full bg-amber-500/10 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-amber-400">
               ALTERNATIVA
             </span>
           )}
           {isSuggested && suggestionDir !== undefined && (
-            <span className="rounded-full bg-sky-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-sky-400">
+            <span className="rounded-full bg-sky-500/10 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-sky-400">
               {suggestionDir === "ida" ? "IDA" : "VUELTA"}
             </span>
           )}
-          {isSelected && <span className="rounded-full bg-lima/15 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-lima">ACTIVA</span>}
+          {isSelected && <span className="rounded-full bg-lima/15 px-2 py-1 text-xs font-semibold uppercase tracking-wide text-lima">ACTIVA</span>}
         </span>
       </button>
       {onToggleFavorite && (
@@ -487,7 +487,7 @@ export default function RouteList({
                 key={chip}
                 type="button"
                 onClick={() => setQuery(chip)}
-                className="ov-pill ov-border ov-text-muted rounded-full border px-2.5 py-1 text-[11px] font-medium transition hover:border-lima/40 hover:text-lima active:scale-[0.97]"
+                className="ov-pill ov-border ov-text-muted rounded-full border px-2.5 py-1 text-xs font-medium transition hover:border-lima/40 hover:text-lima active:scale-[0.97]"
               >
                 {chip}
               </button>
@@ -540,7 +540,7 @@ export default function RouteList({
           {hasNearby && !normalizedQuery && (
             <li aria-hidden="true">
               <div className="flex items-center gap-2 pb-1 pt-0.5">
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-lima">
+                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
                   <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" fill="currentColor" />
                     <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
