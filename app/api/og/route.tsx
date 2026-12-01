@@ -2,6 +2,16 @@ import { ImageResponse } from "next/og";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { FARES_2026 } from "@/lib/mobility-config";
 
+// Solo se renderizan títulos/subtítulos conocidos (los de las páginas del blog);
+// cualquier otro valor cae a la imagen por defecto, nunca texto libre del cliente.
+const ALLOWED_TITLES = new Set([
+  "Blog de transporte en Uruapan",
+  "Cómo usar el Teleférico de Uruapan",
+  "Guía de transporte para estudiantes en Uruapan",
+  "Las rutas de camión más usadas en Uruapan",
+]);
+const ALLOWED_SUBTITLES = new Set(["Guías locales", "Guía 2026", "Uruapan, Michoacán"]);
+
 export async function GET(request: Request) {
   // Endpoint de cómputo (renderiza imágenes): máx 30 por IP/min para evitar abuso.
   const ip = getClientIp(request);
@@ -18,9 +28,8 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const rawTitle = searchParams.get("title");
   const rawSubtitle = searchParams.get("subtitle");
-  // Acota la longitud del texto renderizado para que nadie genere imágenes gigantes.
-  const title = rawTitle?.slice(0, 120) ?? null;
-  const subtitle = (rawSubtitle ?? "Uruapan, Michoacán").slice(0, 80);
+  const title = rawTitle !== null && ALLOWED_TITLES.has(rawTitle) ? rawTitle : null;
+  const subtitle = rawSubtitle !== null && ALLOWED_SUBTITLES.has(rawSubtitle) ? rawSubtitle : "Uruapan, Michoacán";
 
   if (title) {
     return new ImageResponse(
