@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { after, NextRequest } from "next/server";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import {
   hasJsonContentType,
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (!hasJsonContentType(request)) return new Response(null, { status: 415 });
 
   const ip = getClientIp(request);
-  if (!(await rateLimit(`admin-magic-link:${ip}`, 5, 15 * 60_000))) {
+  if (!(await rateLimit(`admin-magic-link:${ip}`, 5, 15 * 60_000, { failClosed: true }))) {
     return Response.json({ error: "Espera unos minutos antes de solicitar otro enlace." }, { status: 429 });
   }
 
@@ -44,24 +44,30 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Supabase todavía no está configurado." }, { status: 503 });
   }
 
-  const configured = getConfiguredAdminEmails().has(email);
-  const { data: member } = configured
-    ? { data: null }
-    : await adminClient.from("admin_members").select("active").eq("email", email).eq("active", true).maybeSingle();
-  if (!configured && !member?.active) {
-    // Respuesta indistinguible para no revelar qué correos tienen acceso.
+  // Límite por correo: se responde igual para no revelar si el correo existe ni si se alcanzó el tope.
+  if (!(await rateLimit(`admin-magic-link-email:${email}`, 3, 15 * 60_000, { failClosed: true }))) {
     return Response.json({ ok: true });
   }
 
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: getAdminAuthCallbackUrl(), shouldCreateUser: true },
-  });
+  // La consulta de autorización y el envío ocurren después de responder, de modo que
+  // correos autorizados y no autorizados tienen la misma respuesta y latencia.
+  after(async () => {
+    try {
+      const configured = getConfiguredAdminEmails().has(email);
+      const { data: member } = configured
+        ? { data: null }
+        : await adminClient.from("admin_members").select("active").eq("email", email).eq("active", true).maybeSingle();
+      if (!configured && !member?.active) return;
 
-  if (error) {
-    console.error("[admin-auth] No se pudo enviar el enlace:", error.message);
-    return Response.json({ error: "No pudimos enviar el enlace de acceso." }, { status: 502 });
-  }
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: getAdminAuthCallbackUrl(), shouldCreateUser: true },
+      });
+      if (error) console.error("[admin-auth] No se pudo enviar el enlace:", error.message);
+    } catch (error) {
+      console.error("[admin-auth] Fallo al procesar el enlace:", error instanceof Error ? error.message : "desconocido");
+    }
+  });
 
   return Response.json({ ok: true });
 }

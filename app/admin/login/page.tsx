@@ -7,6 +7,11 @@ import { getAdminAccess } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
+// Lista cerrada: el parámetro de la URL nunca se muestra como texto libre.
+const LOGIN_ERRORS: Record<string, string> = {
+  invalid_link: "No se pudo validar el enlace. Solicita uno nuevo.",
+};
+
 type Props = { searchParams: Promise<{ error?: string }> };
 
 export default async function AdminLoginPage({ searchParams }: Props) {
@@ -37,7 +42,7 @@ export default async function AdminLoginPage({ searchParams }: Props) {
           ) : (
             <>
               {access.status === "denied" && <p className="mb-4 border-l-2 border-[#f4c84a] px-4 text-sm text-[#f4df98]">La sesión de {access.email ?? "este usuario"} no está autorizada.</p>}
-              {params.error && <p className="mb-4 border-l-2 border-[#f4c84a] px-4 text-sm text-[#f4df98]">{params.error.slice(0, 180)}</p>}
+              {params.error && Object.hasOwn(LOGIN_ERRORS, params.error) && <p className="mb-4 border-l-2 border-[#f4c84a] px-4 text-sm text-[#f4df98]">{LOGIN_ERRORS[params.error]}</p>}
               <AdminLoginForm />
             </>
           )}
