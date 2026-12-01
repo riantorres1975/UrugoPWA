@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { aggregateJourneyQuality, findQualitySignal, qualitySignal, type JourneyQualityGroup, type QualityVote } from "@/lib/journey-quality";
 import { journeyMinutes, rankJourneys } from "@/lib/journey-ranking";
 
-const group: JourneyQualityGroup = { route_keys: ["a", "b"], route_names: ["A", "B"], devices: 20, negative: 15, active_days: 3, bus_missing: 0, route_incorrect: 0, transfer_far: 8 };
+const group: JourneyQualityGroup = { route_keys: ["a", "b"], route_names: ["A", "B"], devices: 20, ips: 10, negative: 15, active_days: 3, bus_missing: 0, route_incorrect: 0, transfer_far: 8 };
 describe("community calibration", () => {
   it.each(["boarding_far", "alighting_far", "walking_blocked"])("agrega %s sin convertir votos aislados en penalizaciones", (reason) => {
     const votes: QualityVote[] = Array.from({ length: 20 }, (_, index) => ({
-      route_keys: ["a"], route_names: ["A"], device_hash: String(index), useful: false, reason,
+      route_keys: ["a"], route_names: ["A"], device_hash: String(index), ip_hash: `ip-${index}`, useful: false, reason,
       feedback_day: `2026-09-${10 + index % 3}`, updated_at: `2026-09-${10 + index % 3}T10:00:00Z`,
     }));
     expect(qualitySignal(aggregateJourneyQuality(votes)[0])?.concern).toBe(reason);
@@ -14,7 +14,16 @@ describe("community calibration", () => {
   });
   it("requires enough devices, different days, negatives and a repeated reason", () => {
     expect(qualitySignal(group)?.concern).toBe("transfer_far");
-    for (const change of [{ devices: 19 }, { active_days: 2 }, { negative: 11 }, { transfer_far: 4 }]) expect(qualitySignal({ ...group, ...change })).toBeNull();
+    for (const change of [{ devices: 19 }, { ips: 9 }, { ips: undefined }, { active_days: 2 }, { negative: 11 }, { transfer_far: 4 }]) expect(qualitySignal({ ...group, ...change })).toBeNull();
+  });
+  it("does not reach quorum when one IP rotates device ids", () => {
+    const votes: QualityVote[] = Array.from({ length: 30 }, (_, index) => ({
+      route_keys: ["a"], route_names: ["A"], device_hash: `device-${index}`, ip_hash: "same-ip", useful: false, reason: "bus_missing",
+      feedback_day: `2026-09-${10 + index % 3}`, updated_at: `2026-09-${10 + index % 3}T10:00:00Z`,
+    }));
+    const [aggregate] = aggregateJourneyQuality(votes);
+    expect(aggregate).toMatchObject({ devices: 30, ips: 1 });
+    expect(qualitySignal(aggregate)).toBeNull();
   });
   it("counts only the latest vote per device and preserves the order of transfers", () => {
     const base: QualityVote = { route_keys: ["a", "b"], route_names: ["A", "B"], device_hash: "private-hash", useful: false, reason: "transfer_far", feedback_day: "2026-09-12", updated_at: "2026-09-12T10:00:00Z" };

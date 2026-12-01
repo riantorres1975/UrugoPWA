@@ -2,6 +2,8 @@ export type JourneyQualityGroup = {
   route_keys: string[];
   route_names: string[];
   devices: number;
+  /** Orígenes de red distintos (hash de IP) entre los votos del grupo. */
+  ips?: number;
   negative: number;
   active_days: number;
   bus_missing: number;
@@ -18,7 +20,7 @@ export type JourneyQualitySignal = {
 };
 
 export type QualityVote = {
-  route_keys: string[]; route_names: string[]; device_hash: string;
+  route_keys: string[]; route_names: string[]; device_hash: string; ip_hash?: string | null;
   useful: boolean; reason: string | null; feedback_day: string; updated_at: string;
 };
 
@@ -29,13 +31,14 @@ export function aggregateJourneyQuality(votes: QualityVote[]): JourneyQualityGro
     const previous = latest.get(key);
     if (!previous || vote.updated_at > previous.updated_at) latest.set(key, vote);
   }
-  const groups = new Map<string, { group: JourneyQualityGroup; days: Set<string> }>();
+  const groups = new Map<string, { group: JourneyQualityGroup; days: Set<string>; ips: Set<string> }>();
   for (const vote of latest.values()) {
     const key = JSON.stringify(vote.route_keys);
     const item = groups.get(key) ?? { group: { route_keys: vote.route_keys, route_names: vote.route_names,
-      devices: 0, negative: 0, active_days: 0, bus_missing: 0, route_incorrect: 0, transfer_far: 0, boarding_far: 0, alighting_far: 0, walking_blocked: 0 }, days: new Set<string>() };
+      devices: 0, ips: 0, negative: 0, active_days: 0, bus_missing: 0, route_incorrect: 0, transfer_far: 0, boarding_far: 0, alighting_far: 0, walking_blocked: 0 }, days: new Set<string>(), ips: new Set<string>() };
     item.group.devices++;
     item.days.add(vote.feedback_day);
+    if (vote.ip_hash) item.ips.add(vote.ip_hash);
     if (!vote.useful) {
       item.group.negative++;
       if (vote.reason && Object.hasOwn(QUALITY_MESSAGES, vote.reason)) {
@@ -45,7 +48,7 @@ export function aggregateJourneyQuality(votes: QualityVote[]): JourneyQualityGro
     }
     groups.set(key, item);
   }
-  return [...groups.values()].map(({ group, days }) => ({ ...group, active_days: days.size }))
+  return [...groups.values()].map(({ group, days, ips }) => ({ ...group, active_days: days.size, ips: ips.size }))
     .sort((a, b) => b.negative - a.negative || b.devices - a.devices);
 }
 
@@ -67,9 +70,12 @@ export const QUALITY_REVIEW_ACTIONS: Record<keyof typeof QUALITY_MESSAGES, strin
   walking_blocked: "Comprueba barreras, cruces y accesos peatonales antes de modificar el trazado.",
 };
 
+export const MIN_QUALITY_IPS = 10;
+
 // Latest vote per device over 30 days; a repeat daily voter cannot build the sample.
+// Quorum also needs distinct IP hashes so one IP rotating device ids cannot reach it.
 export function qualitySignal(group: JourneyQualityGroup): JourneyQualitySignal | null {
-  if (group.devices < 20 || group.active_days < 3 || group.negative / group.devices < 0.6) return null;
+  if (group.devices < 20 || (group.ips ?? 0) < MIN_QUALITY_IPS || group.active_days < 3 || group.negative / group.devices < 0.6) return null;
   const concerns = ["walking_blocked", "route_incorrect", "bus_missing", "transfer_far", "boarding_far", "alighting_far"] as const;
   const concern = [...concerns].sort((a, b) => (group[b] ?? 0) - (group[a] ?? 0))[0];
   if ((group[concern] ?? 0) < 5) return null;

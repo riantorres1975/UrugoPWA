@@ -14,7 +14,7 @@ async function queryJourneyQuality(): Promise<JourneyQualityGroup[]> {
   const signal = AbortSignal.timeout(5_000);
   for (let offset = 0; offset < 50_000; offset += PAGE_SIZE) {
     const { data, error } = await client.from("journey_feedback")
-      .select("route_keys,route_names,device_hash,useful,reason,feedback_day,updated_at")
+      .select("route_keys,route_names,device_hash,ip_hash,useful,reason,feedback_day,updated_at")
       .gte("created_at", from.toISOString()).lte("created_at", until.toISOString())
       .order("created_at").order("id").range(offset, offset + PAGE_SIZE - 1).abortSignal(signal);
     if (error || !data) throw new Error("No se pudo consultar la calidad de los viajes");
