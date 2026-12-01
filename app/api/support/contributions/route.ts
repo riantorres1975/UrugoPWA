@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
   if (!isSameOriginRequest(request)) return new Response(null, { status: 403, headers });
   if (!hasJsonContentType(request)) return new Response(null, { status: 415, headers });
-  if (!(await rateLimit(`support-claim:${getClientIp(request)}`, 4, 3600_000))) return Response.json({ error: "Espera un momento antes de enviar otro aviso." }, { status: 429, headers });
+  if (!(await rateLimit(`support-claim:${getClientIp(request)}`, 4, 3600_000, { failClosed: true }))) return Response.json({ error: "Espera un momento antes de enviar otro aviso." }, { status: 429, headers });
   let raw: unknown;
   try { raw = await readJsonBodyWithLimit(request, 3000); }
   catch (error) { if (error instanceof RequestBodyError) return Response.json({ error: error.message }, { status: error.status, headers }); throw error; }

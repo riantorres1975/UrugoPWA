@@ -18,12 +18,26 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 const memory = new Map<string, { count: number; resetAt: number }>();
 const MAX_MEMORY_ENTRIES = 5_000;
 
+let warnedMissingSecret = false;
+
+/**
+ * Secreto HMAC dedicado. En producción es obligatorio (no se reutiliza la
+ * service key); en desarrollo/test se permite el fallback con un aviso.
+ */
 function hashRateLimitKey(key: string): string {
-  const secret = process.env.RATE_LIMIT_HASH_SECRET?.trim()
-    || process.env.REPORTER_HASH_SECRET?.trim()
-    || getAdminSupabaseConfig()?.secretKey;
-  return secret
-    ? createHmac("sha256", secret).update(key).digest("hex")
+  const secret = process.env.RATE_LIMIT_HASH_SECRET?.trim() || process.env.REPORTER_HASH_SECRET?.trim();
+  if (secret) return createHmac("sha256", secret).update(key).digest("hex");
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Falta RATE_LIMIT_HASH_SECRET (o REPORTER_HASH_SECRET) en producción");
+  }
+  if (!warnedMissingSecret && process.env.NODE_ENV !== "test") {
+    warnedMissingSecret = true;
+    console.warn("[rate-limit] RATE_LIMIT_HASH_SECRET no definido; usando fallback solo para desarrollo.");
+  }
+  const fallback = getAdminSupabaseConfig()?.secretKey;
+  return fallback
+    ? createHmac("sha256", fallback).update(key).digest("hex")
     : createHash("sha256").update(key).digest("hex");
 }
 
@@ -107,8 +121,16 @@ async function supabaseLimit(
  * Devuelve `true` si la petición está permitida, `false` si excede el límite.
  * Ante cualquier fallo de la red/Upstash, cae al limitador en memoria
  * (fail-open hacia el comportamiento local, no hacia "permitir todo").
+ *
+ * Con `failClosed` (rutas sensibles) y en producción, si no hay almacén
+ * duradero disponible se deniega en lugar de degradar a memoria por instancia.
  */
-export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+export async function rateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+  options: { failClosed?: boolean } = {},
+): Promise<boolean> {
   const keyHash = hashRateLimitKey(key);
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -128,6 +150,11 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
     } catch (err) {
       console.error("[rate-limit] Supabase falló, usando memoria:", err);
     }
+  }
+
+  if (options.failClosed && process.env.NODE_ENV === "production") {
+    console.error("[rate-limit] Sin almacén duradero; ruta sensible bloqueada (fail-closed).");
+    return false;
   }
 
   return memoryLimit(keyHash, limit, windowMs);
