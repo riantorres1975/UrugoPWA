@@ -1414,7 +1414,7 @@ function MapComponent({
     // Atribución obligatoria de Mapbox/OSM, plegada en un botón (i).
     map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 
-    // Zoom +/− solo en desktop: en móvil basta el gesto de pellizcar y estorban.
+    // Zoom +/− de Mapbox solo en >=768px; en móvil hay botones propios (.map-zoom, 44px).
     if (window.matchMedia("(min-width: 768px)").matches) {
       map.addControl(new mapboxgl.NavigationControl({ showCompass: false, visualizePitch: false }), "top-right");
     }
@@ -2269,6 +2269,31 @@ function MapComponent({
             GPS ±{Math.round(userLocationAccuracyM)} m
           </div>
         )}
+      </div>
+
+      {/* Zoom +/− móvil: centrado vertical a la derecha, libre de barra superior, locate, sheet y atribución. Desktop usa NavigationControl. */}
+      <div className="map-zoom ov-panel ov-border absolute z-20 flex flex-col overflow-hidden rounded-xl border shadow-soft md:hidden" role="group" aria-label="Zoom del mapa">
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
+          className="grid h-11 w-11 place-items-center text-lima transition active:bg-lima/15"
+          aria-label="Acercar"
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+        <span className="mx-2 h-px bg-current opacity-20" aria-hidden="true" />
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomOut({ duration: 200 })}
+          className="grid h-11 w-11 place-items-center text-lima transition active:bg-lima/15"
+          aria-label="Alejar"
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+            <path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
       </div>
 
       {debugActive && (
