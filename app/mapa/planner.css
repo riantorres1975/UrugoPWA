@@ -42,6 +42,12 @@
   inset: var(--map-top) var(--map-gutter) auto auto;
 }
 
+.map-zoom {
+  right: max(var(--map-gutter), env(safe-area-inset-right, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .map-planner {
   width: min(100%, 440px);
   border: 1px solid var(--ov-border);

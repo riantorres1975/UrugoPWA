@@ -44,7 +44,24 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "UruGo"
+    title: "UruGo",
+    // Pantallas de inicio iOS (portrait): fondo del manifest + logo, generadas por tamaño de iPhone.
+    startupImage: [
+      [1170, 2532, 390, 844, 3],
+      [1179, 2556, 393, 852, 3],
+      [1290, 2796, 430, 932, 3],
+      [1284, 2778, 428, 926, 3],
+      [1125, 2436, 375, 812, 3],
+      [828, 1792, 414, 896, 2],
+      [750, 1334, 375, 667, 2],
+      [1242, 2688, 414, 896, 3],
+      [1080, 2340, 360, 780, 3],
+      [1206, 2622, 402, 874, 3],
+      [1320, 2868, 440, 956, 3]
+    ].map(([w, h, dw, dh, dpr]) => ({
+      url: `/splash/splash-${w}x${h}.png`,
+      media: `(device-width: ${dw}px) and (device-height: ${dh}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: portrait)`
+    }))
   },
   openGraph: {
     title: "UruGo — Rutas de camiones y Teleférico en Uruapan",
