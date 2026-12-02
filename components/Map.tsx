@@ -2271,8 +2271,9 @@ function MapComponent({
         )}
       </div>
 
-      {/* Zoom +/− móvil: centrado vertical a la derecha, libre de barra superior, locate, sheet y atribución. Desktop usa NavigationControl. */}
-      <div className="map-zoom ov-panel ov-border absolute z-20 flex flex-col overflow-hidden rounded-xl border shadow-soft md:hidden" role="group" aria-label="Zoom del mapa">
+      {/* Zoom +/− móvil: abajo a la derecha, sobre la atribución y la barra inferior. Se oculta en
+          modo viaje (el panel de viaje ocupa la parte baja). Desktop usa NavigationControl. */}
+      {!tripModeActive && <div className="map-zoom ov-panel ov-border absolute z-20 flex flex-col overflow-hidden rounded-xl border shadow-soft md:hidden" role="group" aria-label="Zoom del mapa">
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
@@ -2294,7 +2295,7 @@ function MapComponent({
             <path d="M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
-      </div>
+      </div>}
 
       {debugActive && (
         <aside className="absolute bottom-20 left-2.5 z-20 w-64 rounded-xl border border-amber-500/40 bg-slate-950/90 p-3 text-xs text-white shadow-soft backdrop-blur-xl">

@@ -44,8 +44,9 @@
 
 .map-zoom {
   right: max(var(--map-gutter), env(safe-area-inset-right, 0px));
-  top: 50%;
-  transform: translateY(-50%);
+  /* Anclado abajo: centrado chocaba con la tarjeta del planificador en pantallas bajas (320x640).
+     152px deja libre la barra inferior y la atribución (subida 96px en components/map.css). */
+  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
 }
 
 .map-planner {
