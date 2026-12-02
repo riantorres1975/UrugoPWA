@@ -52,7 +52,7 @@ export function useRoutePlanner({
   const [destinationSource, setDestinationSource] = useState<PlaceResult["source"] | null>(
     initialUrlState.temporaryDestination ? "mapbox" : null,
   );
-  const geolocation = useUruapanGeolocation(manualOrigin !== null && !tripSessionActive);
+  const geolocation = useUruapanGeolocation(manualOrigin !== null && !tripSessionActive, tripSessionActive);
   const originPoint = manualOrigin ?? geolocation.userLocation;
   const flowStep = getFlowStep(originPoint, destinationPoint);
   const activePoint: ActivePoint = requestedActivePoint === "origin"
