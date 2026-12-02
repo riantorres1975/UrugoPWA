@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
   if (routes.some((route) => !route)) return new Response(null, { status: 400 });
   const supabase = createSupabaseAdminClient();
   const deviceHash = hashSubmitter(`journey-feedback:${feedback.deviceId}`);
+  const ipHash = hashSubmitter(`journey-feedback-ip:${getClientIp(request)}`);
   if (!supabase || !deviceHash) return Response.json({ error: "No pudimos guardar tu opinión. Intenta de nuevo." }, { status: 503 });
   const { error } = await supabase.rpc("record_journey_feedback", {
     p_route_keys: routes.map((route) => route!.slug),
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
     p_device_hash: deviceHash,
     p_useful: feedback.useful,
     p_reason: feedback.reason,
+    p_ip_hash: ipHash,
   });
   if (error) {
     console.error("[journey-feedback] No se pudo guardar:", error.message);

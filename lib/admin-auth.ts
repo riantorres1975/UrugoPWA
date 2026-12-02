@@ -16,6 +16,8 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   if (error || !data.user) return { status: "anonymous" };
 
   const email = data.user.email?.trim().toLowerCase() ?? null;
+  // Un correo sin confirmar no prueba que el titular lo controle: nunca otorga acceso.
+  if (!data.user.email_confirmed_at) return { status: "denied", email };
   if (email && getConfiguredAdminEmails().has(email)) {
     return { status: "admin", userId: data.user.id, email };
   }

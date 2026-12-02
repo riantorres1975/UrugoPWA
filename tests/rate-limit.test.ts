@@ -54,3 +54,42 @@ describe("fallback de rate limiting en memoria", () => {
     expect(body).toMatch(/rate-limit:[0-9a-f]{64}/);
   });
 });
+
+describe("rate limit fail-closed en producción", () => {
+  beforeEach(() => {
+    resetMemoryRateLimitsForTests();
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.RATE_LIMIT_HASH_SECRET = "test-secret-with-enough-entropy";
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.RATE_LIMIT_HASH_SECRET;
+  });
+
+  it("bloquea rutas sensibles sin almacén duradero y mantiene la degradación en el resto", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await rateLimit("sensible:1", 5, 60_000, { failClosed: true })).toBe(false);
+    expect(await rateLimit("normal:1", 5, 60_000)).toBe(true);
+  });
+
+  it("bloquea rutas sensibles cuando Upstash falla", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    process.env.UPSTASH_REDIS_REST_URL = "https://redis.example.com";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "t";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("boom", { status: 500 })));
+    expect(await rateLimit("sensible:2", 5, 60_000, { failClosed: true })).toBe(false);
+    expect(await rateLimit("normal:2", 5, 60_000)).toBe(true);
+  });
+
+  it("falla de forma explícita en producción si falta el secreto HMAC", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.RATE_LIMIT_HASH_SECRET;
+    delete process.env.REPORTER_HASH_SECRET;
+    await expect(rateLimit("x", 5, 60_000)).rejects.toThrow(/RATE_LIMIT_HASH_SECRET/);
+  });
+});

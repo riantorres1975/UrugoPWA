@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   if (!hasJsonContentType(request)) return new Response(null, { status: 415 });
 
   const ip = getClientIp(request);
-  if (!(await rateLimit(`community-report:${ip}`, 5, 10 * 60_000))) {
+  if (!(await rateLimit(`community-report:${ip}`, 5, 10 * 60_000, { failClosed: true }))) {
     return Response.json({ error: "Espera unos minutos antes de enviar otro reporte." }, { status: 429 });
   }
 

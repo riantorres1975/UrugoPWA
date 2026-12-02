@@ -6,7 +6,7 @@ import { GET } from "@/app/api/community/journey-quality/route";
 describe("public journey signals", () => {
   beforeEach(() => vi.clearAllMocks());
   it("publishes only thresholded signals without device data or individual counts", async () => {
-    const group = { route_keys: ["a"], route_names: ["A"], devices: 20, negative: 15, active_days: 3, bus_missing: 10, route_incorrect: 0, transfer_far: 0 };
+    const group = { route_keys: ["a"], route_names: ["A"], devices: 20, ips: 12, negative: 15, active_days: 3, bus_missing: 10, route_incorrect: 0, transfer_far: 0 };
     mocks.load.mockResolvedValue([group, { ...group, devices: 2, route_names: ["Private small sample"] }]);
     const response = await GET();
     const data = await response.json();

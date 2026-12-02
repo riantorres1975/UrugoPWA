@@ -87,12 +87,9 @@ export default function RootLayout({
       <body
         className={`${dmSans.variable} ${playfair.variable} min-h-dvh bg-[var(--background)] font-sans text-[var(--foreground)] antialiased`}
       >
-        {/* Inline script runs before paint to set the correct theme and avoid flash */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var h=new Date().getHours();var dark=h<6||h>=19;document.documentElement.setAttribute('data-theme',dark?'dark':'light');document.documentElement.classList.toggle('dark',dark);})();`
-          }}
-        />
+        {/* External script (CSP sin unsafe-inline); se ejecuta antes del primer paint para evitar el flash de tema */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts -- debe ser síncrono para fijar el tema antes del primer paint */}
+        <script src="/theme.js" />
         <AdaptiveTheme />
         <PWARegistrar />
         <PWAInstallBanner />

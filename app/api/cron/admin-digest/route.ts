@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { sendAdminDigest, type AdminDigestCounts } from "@/lib/admin-digest";
 import {
   cleanupExpiredRateLimitBuckets,
@@ -49,9 +50,17 @@ async function countDigestData(
   };
 }
 
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const auth = request.headers.get("authorization");
+  if (!secret || auth === null || !safeEqual(auth, `Bearer ${secret}`)) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
 

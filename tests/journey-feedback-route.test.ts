@@ -19,7 +19,7 @@ describe("POST journey-feedback", () => {
   });
   it("guarda claves canónicas y no envía coordenadas ni el identificador original", async () => {
     expect((await POST(request())).status).toBe(200);
-    expect(mocks.rpc).toHaveBeenCalledWith("record_journey_feedback", { p_route_keys: ["ruta-17-purhepechas"], p_route_names: ["Ruta 17"], p_device_hash: "a".repeat(32), p_useful: true, p_reason: null });
+    expect(mocks.rpc).toHaveBeenCalledWith("record_journey_feedback", { p_route_keys: ["ruta-17-purhepechas"], p_route_names: ["Ruta 17"], p_device_hash: "a".repeat(32), p_useful: true, p_reason: null, p_ip_hash: "a".repeat(32) });
   });
   it("conserva el orden del transbordo y su motivo", async () => {
     expect((await POST(request({ ...payload, routes: ["Ruta 26", "Ruta 85"], useful: false, reason: "transfer_far" }))).status).toBe(200);

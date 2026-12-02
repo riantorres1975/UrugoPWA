@@ -18,6 +18,6 @@ export async function GET(request: NextRequest) {
   }
 
   const login = new URL("/admin/login", request.url);
-  login.searchParams.set("error", "No se pudo validar el enlace. Solicita uno nuevo.");
+  login.searchParams.set("error", "invalid_link");
   return NextResponse.redirect(login);
 }
