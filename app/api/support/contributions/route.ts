@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { rejectBot } from "@/lib/bot-protection";
 import { parseSupportClaim } from "@/lib/support-contributions";
 import { getSupportOptions } from "@/lib/support";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -11,6 +12,8 @@ export async function POST(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
   if (!isSameOriginRequest(request)) return new Response(null, { status: 403, headers });
   if (!hasJsonContentType(request)) return new Response(null, { status: 415, headers });
+  const botResponse = await rejectBot(headers);
+  if (botResponse) return botResponse;
   if (!(await rateLimit(`support-claim:${getClientIp(request)}`, 4, 3600_000, { failClosed: true }))) return Response.json({ error: "Espera un momento antes de enviar otro aviso." }, { status: 429, headers });
   let raw: unknown;
   try { raw = await readJsonBodyWithLimit(request, 3000); }

@@ -1,4 +1,5 @@
 import { after, NextRequest } from "next/server";
+import { rejectBot } from "@/lib/bot-protection";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import {
   hasJsonContentType,
@@ -15,6 +16,9 @@ const MAX_BODY_BYTES = 1_000;
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return new Response(null, { status: 403 });
   if (!hasJsonContentType(request)) return new Response(null, { status: 415 });
+  // El veredicto de BotID no depende del correo, así que un 403 aquí no revela si existe.
+  const botResponse = await rejectBot();
+  if (botResponse) return botResponse;
 
   const ip = getClientIp(request);
   if (!(await rateLimit(`admin-magic-link:${ip}`, 5, 15 * 60_000, { failClosed: true }))) {

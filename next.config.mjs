@@ -61,6 +61,10 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // BotID solo existe en Vercel (VERCEL=1 en el build): el cliente solo debe cargar su desafío allí.
+  env: {
+    NEXT_PUBLIC_BOTID_ENABLED: process.env.VERCEL === "1" ? "1" : ""
+  },
   productionBrowserSourceMaps: false,
   experimental: {
     sri: { algorithm: "sha384" }

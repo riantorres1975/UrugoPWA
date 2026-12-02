@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { rejectBot } from "@/lib/bot-protection";
 import { createReportReceipt } from "@/lib/report-receipt";
 import { NextRequest } from "next/server";
 import { parseCommunityReport } from "@/lib/community-report";
@@ -18,6 +19,8 @@ const MAX_BODY_BYTES = 24_000;
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return new Response(null, { status: 403 });
   if (!hasJsonContentType(request)) return new Response(null, { status: 415 });
+  const botResponse = await rejectBot();
+  if (botResponse) return botResponse;
 
   const ip = getClientIp(request);
   if (!(await rateLimit(`community-report:${ip}`, 5, 10 * 60_000, { failClosed: true }))) {
