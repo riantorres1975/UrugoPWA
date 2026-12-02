@@ -1,7 +1,5 @@
 "use client";
 
-// El CSS de Mapbox ya no es global (app/globals.css): cada mapa lo importa.
-import "mapbox-gl/dist/mapbox-gl.css";
 import { Check, ChevronLeft, Crosshair, Eye, EyeOff, LoaderCircle, MapPinned, Plus, Redo2, Search, Trash2, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

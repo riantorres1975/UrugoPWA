@@ -2,8 +2,7 @@
 
 import { memo, type MutableRefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
-// Viaja con el chunk del mapa: la portada ya no descarga estos 40 KB de CSS.
-import "mapbox-gl/dist/mapbox-gl.css";
+// Ajustes de controles y atribución de Mapbox (el CSS base está en globals.css).
 import "./map.css";
 import type * as GeoJSON from "geojson";
 import {

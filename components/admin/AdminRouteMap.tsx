@@ -1,7 +1,5 @@
 "use client";
 
-// El CSS de Mapbox ya no es global (app/globals.css): cada mapa lo importa.
-import "mapbox-gl/dist/mapbox-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type { GeoJSONSource, Map, Marker } from "mapbox-gl";

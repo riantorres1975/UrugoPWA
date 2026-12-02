@@ -1,6 +1,7 @@
-/* Se carga después de mapbox-gl.css (mismo chunk, ver Map.tsx). La regla de
-   app/globals.css empata en especificidad con la de Mapbox y, ahora que Mapbox
-   llega más tarde, perdería: aquí se sube la especificidad. */
+/* mapbox-gl.css es global (primera línea de app/globals.css) para que las
+   clases de los contenedores (p. ej. `absolute inset-0`) ganen a
+   `.mapboxgl-map { position: relative }`. Aquí se sube la especificidad para no
+   depender del orden de los chunks de CSS. */
 @media (min-width: 768px) {
   .mapboxgl-map .mapboxgl-ctrl-top-right {
     top: 16px;
