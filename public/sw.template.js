@@ -2,10 +2,30 @@ const STATIC_CACHE_NAME = "rutas-static-__BUILD_ID__";
 // Route data is compatible across app builds. Keep it until the schema changes
 // so activating a new worker does not leave an offline user without routes.
 const DATA_CACHE_NAME = "rutas-data-v1";
-const CACHE_PREFIXES = ["rutas-static-", "rutas-data-"];
+// /_next/static/* lleva hash en el nombre: es inmutable y sirve entre deploys.
+// Vive en su propia caché para no volver a bajarlo en cada versión; se poda
+// por antigüedad para que no crezca sin límite.
+const ASSETS_CACHE_NAME = "rutas-assets-v1";
+const ASSETS_CACHE_MAX_ENTRIES = 150;
+const CACHE_PREFIXES = ["rutas-static-", "rutas-data-", "rutas-assets-"];
 const DATA_NETWORK_WAIT_MS = 1500;
-const DATA_NETWORK_TIMEOUT_MS = 8000;
+// Igual que el timeout sin copia de lib/route-data-client.ts.
+const DATA_NETWORK_TIMEOUT_MS = 11000;
+const NAVIGATION_NETWORK_WAIT_MS = 3000;
 const DATA_SOURCE_HEADER = "X-UruGo-Data-Source";
+// Páginas cuyos chunks de JS/CSS se guardan al instalar para abrir sin red.
+const CHUNK_SOURCE_PAGES = ["/", "/mapa"];
+const NEXT_STATIC_URL_PATTERN = /\/_next\/static\/[^"'\s\\)<>]+/g;
+
+// Rutas privadas o con sesión: el SW no las toca (ni red ni Cache Storage).
+// /api/rutas-polyline es la única API pública que se gestiona aquí.
+function isPrivatePath(pathname) {
+  return (
+    /^\/(?:admin|auth)(?:\/|$)/.test(pathname) ||
+    /^\/apoyar\/mi-aporte(?:\/|$)/.test(pathname) ||
+    (pathname.startsWith("/api/") && pathname !== "/api/rutas-polyline")
+  );
+}
 
 // Only shell assets are pre-cached during install.
 // /api/rutas-polyline is NOT included here: if the server is cold on first install,
@@ -37,11 +57,44 @@ self.addEventListener("install", (event) => {
           }
         })
       );
+      await precachePageChunks(staticCache).catch((err) => {
+        console.warn("[sw] Failed to pre-cache page chunks:", err);
+      });
       // Do NOT call skipWaiting() here — let the app notify the user
       // of a pending update via the SKIP_WAITING message instead.
     })()
   );
 });
+
+// Sin esto, /mapa precacheada abre sin red pero sus chunks no están: la página
+// queda en blanco. Se leen del HTML ya guardado, así no se descarga dos veces.
+async function precachePageChunks(staticCache) {
+  const urls = new Set();
+  for (const page of CHUNK_SOURCE_PAGES) {
+    const response = await staticCache.match(page);
+    if (!response) continue;
+    const html = await response.text();
+    for (const match of html.match(NEXT_STATIC_URL_PATTERN) || []) urls.add(match);
+  }
+  if (urls.size === 0) return;
+
+  const assetsCache = await caches.open(ASSETS_CACHE_NAME);
+  await Promise.allSettled(
+    [...urls].map(async (url) => {
+      if (await assetsCache.match(url)) return;
+      await assetsCache.add(url);
+    })
+  );
+  await trimCache(assetsCache, ASSETS_CACHE_MAX_ENTRIES);
+}
+
+// cache.keys() conserva el orden de inserción: se borran las más antiguas.
+async function trimCache(cache, maxEntries) {
+  const keys = await cache.keys();
+  const excess = keys.length - maxEntries;
+  if (excess <= 0) return;
+  await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
+}
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -52,7 +105,7 @@ self.addEventListener("activate", (event) => {
           .filter(
             (key) =>
               CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)) &&
-              ![STATIC_CACHE_NAME, DATA_CACHE_NAME].includes(key)
+              ![STATIC_CACHE_NAME, DATA_CACHE_NAME, ASSETS_CACHE_NAME].includes(key)
           )
           .map((key) => caches.delete(key))
       );
@@ -67,16 +120,8 @@ self.addEventListener("message", (event) => {
   }
 });
 
-function storeInBackground(event, cache, request, response) {
-  event.waitUntil(
-    cache.put(request, response.clone()).catch((error) => {
-      console.warn("[sw] Failed to update cache:", request.url || request, error);
-    })
-  );
-}
-
-async function cacheFirst(request, event) {
-  const cache = await caches.open(STATIC_CACHE_NAME);
+async function cacheFirst(request, event, cacheName = STATIC_CACHE_NAME, maxEntries = 0) {
+  const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
   if (cached) {
     return cached;
@@ -84,7 +129,14 @@ async function cacheFirst(request, event) {
 
   const response = await fetch(request);
   if (response.ok) {
-    storeInBackground(event, cache, request, response);
+    const stored = cache.put(request, response.clone()).catch((error) => {
+      console.warn("[sw] Failed to update cache:", request.url || request, error);
+    });
+    event.waitUntil(
+      maxEntries > 0
+        ? stored.then(() => trimCache(cache, maxEntries)).catch(() => undefined)
+        : stored
+    );
   }
   return response;
 }
@@ -103,7 +155,9 @@ function fetchFreshData(request, cache) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DATA_NETWORK_TIMEOUT_MS);
 
-  return fetch(request, { cache: "no-store", signal: controller.signal })
+  // no-cache: el navegador revalida con ETag (304 si nada cambió) en vez de
+  // volver a bajar el JSON completo como hacía no-store.
+  return fetch(request, { cache: "no-cache", signal: controller.signal })
     .then(async (response) => {
       if (response.ok) {
         await cache.put(request, response.clone()).catch((error) => {
@@ -178,25 +232,44 @@ async function navigationFallback(request, cache) {
   );
 }
 
-async function networkFirstNavigation(request, event) {
-  const cache = await caches.open(STATIC_CACHE_NAME);
+// Network-first con límite: en 3G inestable una navegación puede colgarse
+// decenas de segundos. Si hay copia y la red tarda más de 3 s, se sirve la
+// copia y la respuesta de red, cuando llegue, actualiza la caché.
+function networkFirstNavigation(request, event) {
   const cacheKey = canonicalNavigationUrl(request);
+  const network = fetch(request).then((response) => ({
+    response,
+    copy: response.ok ? response.clone() : null
+  }));
+  event.waitUntil(
+    network
+      .then(async ({ copy }) => {
+        if (!copy) return;
+        const cache = await caches.open(STATIC_CACHE_NAME);
+        await cache.put(cacheKey, copy);
+      })
+      .catch(() => undefined)
+  );
 
-  try {
-    const response = await fetch(request);
-    if (response.ok) {
-      storeInBackground(event, cache, cacheKey, response);
-      return response;
+  return (async () => {
+    const cache = await caches.open(STATIC_CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    const fromNetwork = network.then(
+      ({ response }) => (response.status >= 500 && cached ? cached : response),
+      () => navigationFallback(request, cache)
+    );
+    if (!cached) return fromNetwork;
+
+    let waitTimer;
+    const slowNetwork = new Promise((resolve) => {
+      waitTimer = setTimeout(() => resolve(cached), NAVIGATION_NETWORK_WAIT_MS);
+    });
+    try {
+      return await Promise.race([fromNetwork, slowNetwork]);
+    } finally {
+      clearTimeout(waitTimer);
     }
-
-    if (response.status >= 500) {
-      return (await cache.match(cacheKey)) || response;
-    }
-
-    return response;
-  } catch {
-    return navigationFallback(request, cache);
-  }
+  })();
 }
 
 self.addEventListener("fetch", (event) => {
@@ -207,6 +280,10 @@ self.addEventListener("fetch", (event) => {
 
   const requestUrl = new URL(request.url);
   if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
+  if (isPrivatePath(requestUrl.pathname)) {
     return;
   }
 
@@ -222,8 +299,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (requestUrl.pathname.startsWith("/_next/static/")) {
+    event.respondWith(cacheFirst(request, event, ASSETS_CACHE_NAME, ASSETS_CACHE_MAX_ENTRIES));
+    return;
+  }
+
   const isStaticAsset =
-    requestUrl.pathname.startsWith("/_next/static/") ||
     requestUrl.pathname.startsWith("/icons/") ||
     requestUrl.pathname === "/manifest.json" ||
     /\.(?:js|css|json|png|jpg|jpeg|svg|ico|woff2?)$/i.test(requestUrl.pathname);
