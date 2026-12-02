@@ -2,6 +2,9 @@
 
 import { memo, type MutableRefObject, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
+// Viaja con el chunk del mapa: la portada ya no descarga estos 40 KB de CSS.
+import "mapbox-gl/dist/mapbox-gl.css";
+import "./map.css";
 import type * as GeoJSON from "geojson";
 import {
   DEFAULT_ZOOM,
@@ -500,7 +503,10 @@ function addRouteLayers(
   if (!map.getSource(SOURCE_ID)) {
     map.addSource(SOURCE_ID, {
       type: "geojson",
-      data
+      data,
+      // Permite updateData(): la animación de trazado solo reenvía la ruta
+      // elegida en vez de toda la colección en cada frame.
+      dynamic: true
     });
   }
 
@@ -1403,8 +1409,11 @@ function MapComponent({
       center: URUAPAN_CENTER,
       zoom: DEFAULT_ZOOM,
       attributionControl: false,
-      antialias: true
+      // MSAA cuesta memoria y GPU; en táctil (gama media/baja) no compensa.
+      antialias: window.matchMedia("(pointer: fine)").matches
     });
+    // Atribución obligatoria de Mapbox/OSM, plegada en un botón (i).
+    map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 
     // Zoom +/− solo en desktop: en móvil basta el gesto de pellizcar y estorban.
     if (window.matchMedia("(min-width: 768px)").matches) {
@@ -1939,6 +1948,19 @@ function MapComponent({
 
           const maxIndex = selectedCoordinates.length - 1;
           const baseFeatures = routeFeatures.features;
+          const selectedFeature = baseFeatures[featureIndex];
+          // Un frame = solo la ruta animada. setData de toda la colección por
+          // frame re-teselaba todas las rutas y saturaba CPUs modestas.
+          const drawSelected = (coordinates: Coordinates[]) => {
+            if (typeof source.updateData !== "function") {
+              source.setData(withSelectedSegment(baseFeatures, featureIndex, coordinates));
+              return;
+            }
+            source.updateData({
+              type: "FeatureCollection",
+              features: [{ ...selectedFeature, geometry: { ...selectedFeature.geometry, coordinates } }],
+            });
+          };
 
           source.setData(withSelectedSegment(baseFeatures, featureIndex, selectedCoordinates.slice(0, 2)));
 
@@ -1969,7 +1991,7 @@ function MapComponent({
               );
             }
 
-            source.setData(withSelectedSegment(baseFeatures, featureIndex, animatedCoordinates));
+            drawSelected(animatedCoordinates);
 
             if (progress < 1) {
               animationFrameRef.current = window.requestAnimationFrame(animate);

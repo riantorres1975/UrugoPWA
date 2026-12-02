@@ -17,6 +17,9 @@ export function toFeatureCollection(routes: RouteData[]): GeoJSON.FeatureCollect
     type: "FeatureCollection",
     features: routes.map((route) => ({
       type: "Feature",
+      // Id de nivel superior: lo usa GeoJSONSource.updateData() para reemplazar
+      // solo la ruta animada (components/Map.tsx).
+      id: route.id,
       properties: {
         id: route.id,
         nombre: route.nombre,

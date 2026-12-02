@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import "./planner.css";
 
 export const metadata: Metadata = {
@@ -17,5 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default function MapaLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Arranca la descarga de las rutas en paralelo al JS de la página. crossOrigin
+  // "anonymous" = mode cors + credentials same-origin, lo mismo que el fetch() de
+  // lib/route-data-client.ts; si no coinciden, el navegador descarga dos veces.
+  preload("/api/rutas-polyline", { as: "fetch", crossOrigin: "anonymous" });
   return children;
 }

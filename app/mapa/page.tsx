@@ -95,6 +95,10 @@ const loadMapView = () => import("@/components/Map");
 const preloadMapView = () => {
   void loadMapView().catch(() => undefined);
 };
+// Descarga los chunks del mapa sin evaluarlos (ver lib/map-prefetch.ts).
+const prefetchMapView = () => {
+  void import("@/lib/map-prefetch").catch(() => undefined);
+};
 const MapView = dynamic(loadMapView, {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-ink-900" />
@@ -146,6 +150,7 @@ const subscribeDesktopLayout = (callback: () => void) => {
 const getDesktopLayoutSnapshot = () => window.matchMedia(DESKTOP_LAYOUT_QUERY).matches;
 const getNetworkInformation = () =>
   (navigator as Navigator & { connection?: MapNetworkInformation }).connection;
+const getDeviceMemory = () => (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
 const subscribeOnline = (callback: () => void) => {
   window.addEventListener("online", callback);
   window.addEventListener("offline", callback);
@@ -465,7 +470,7 @@ function MapPage({ initialSearch }: { initialSearch: string }) {
     const isMobile = window.matchMedia("(max-width: 767px)").matches;
     const hasSharedState = window.location.search.length > 0;
     const connection = getNetworkInformation();
-    const policy = { connection, hasSharedState, isMobile, isOnline };
+    const policy = { connection, deviceMemory: getDeviceMemory(), hasSharedState, isMobile, isOnline };
     const delay = getMapAutoLoadDelay(policy);
     const timer = delay === null ? undefined : window.setTimeout(activateMap, delay);
     let idleCallback: number | undefined;
@@ -473,25 +478,25 @@ function MapPage({ initialSearch }: { initialSearch: string }) {
 
     if (delay !== 0 && shouldPreloadMap(policy)) {
       if (typeof window.requestIdleCallback === "function") {
-        idleCallback = window.requestIdleCallback(preloadMapView, { timeout: 1500 });
+        idleCallback = window.requestIdleCallback(prefetchMapView, { timeout: 1500 });
       } else {
-        preloadTimer = window.setTimeout(preloadMapView, 500);
+        preloadTimer = window.setTimeout(prefetchMapView, 500);
       }
     }
-
-    window.addEventListener("pointerdown", activateMap, { once: true, passive: true });
-    window.addEventListener("keydown", activateMap, { once: true });
 
     return () => {
       if (timer !== undefined) window.clearTimeout(timer);
       if (idleCallback !== undefined) window.cancelIdleCallback(idleCallback);
       if (preloadTimer !== undefined) window.clearTimeout(preloadTimer);
-      window.removeEventListener("pointerdown", activateMap);
-      window.removeEventListener("keydown", activateMap);
     };
   }, [activateMap, fetchError, isLoadingData, isOnline, shouldLoadMap]);
 
   const resultSheetOpen = flowStep === 3 && isResultSheetOpen && !recoverableTrip && !tripSession;
+  // Sin autocarga (RAM baja, datos móviles lentos) el mapa se monta en cuanto
+  // hay algo que dibujar: un trayecto, una ruta elegida o un viaje en curso.
+  // Se ajusta durante el render (sin efecto) y queda fijo aunque el resultado se borre.
+  const hasMapResult = flowStep === 3 || selectedRouteId !== null || showTeleferico || tripSession !== null;
+  if (hasMapResult && !shouldLoadMap && !isLoadingData) setShouldLoadMap(true);
 
   const {
     arrowSegments,
@@ -1508,6 +1513,7 @@ function MapPage({ initialSearch }: { initialSearch: string }) {
             role="button"
             tabIndex={0}
             aria-label={isLoadingData ? "Cargando rutas" : "Activar mapa interactivo"}
+            onPointerDown={activateMap}
             onClick={activateMap}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
