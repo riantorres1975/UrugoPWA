@@ -30,6 +30,14 @@ describe("map-load-policy", () => {
     expect(getMapAutoLoadDelay({ ...fastMobile, connection })).toBeNull();
   });
 
+  it("no monta solo el mapa en equipos con 4 GB de RAM o menos, pero sí lo precarga", () => {
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 4 })).toBeNull();
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 2 })).toBeNull();
+    expect(shouldPreloadMap({ ...fastMobile, deviceMemory: 2 })).toBe(true);
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 8 })).toBe(3200);
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 2, hasSharedState: true })).toBe(0);
+  });
+
   it("espera interacción cuando el dispositivo está offline", () => {
     const offline = { ...fastMobile, isOnline: false };
 
