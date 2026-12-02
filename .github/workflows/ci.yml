@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Valores de prueba, no secretos reales: `next start` exige secretos HMAC
+# dedicados en producción (lib/rate-limit.ts, lib/community-submission.ts).
+env:
+  REPORTER_HASH_SECRET: ci-only-reporter-hash-secret-not-used-in-production
+  RATE_LIMIT_HASH_SECRET: ci-only-rate-limit-hash-secret-not-used-in-production
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
