@@ -1,0 +1,9 @@
+/* Se carga después de mapbox-gl.css (mismo chunk, ver Map.tsx). La regla de
+   app/globals.css empata en especificidad con la de Mapbox y, ahora que Mapbox
+   llega más tarde, perdería: aquí se sube la especificidad. */
+@media (min-width: 768px) {
+  .mapboxgl-map .mapboxgl-ctrl-top-right {
+    top: 16px;
+    right: 16px;
+  }
+}

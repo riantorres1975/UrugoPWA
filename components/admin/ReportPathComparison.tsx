@@ -1,5 +1,7 @@
 "use client";
 
+// El CSS de Mapbox ya no es global (app/globals.css): cada mapa lo importa.
+import "mapbox-gl/dist/mapbox-gl.css";
 import { LoaderCircle, MapPinned, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getMapStyle, URUAPAN_CENTER } from "@/lib/map";
