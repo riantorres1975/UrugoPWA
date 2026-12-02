@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import type { ActivePoint, FlowStep } from "@/hooks/useRoutePlanner";
 import type { GeoStatus } from "@/hooks/useUruapanGeolocation";
 import type { Coordinates } from "@/lib/types";
@@ -89,12 +90,12 @@ export default function RoutePlannerPoints({
               <span className="map-point-id" data-filled={!!originPoint} aria-hidden="true">A</span>
               <span className="min-w-0 flex-1">
                 <span className="block">Origen</span>
-                <span className="ov-text-muted line-clamp-2 break-words text-[11px] font-medium leading-[14px]">
+                <span className={`line-clamp-2 break-words text-xs font-medium leading-4 ${(geoAccuracyWarning || geoStatus === "outside") && !manualOrigin ? "text-amber-300" : "ov-text-muted"}`}>
                   {manualOrigin ? originPlaceLabel ?? "Marcado en mapa" : geoStatus === "outside" ? "Elige en Uruapan" : geoAccuracyWarning ? "GPS impreciso" : userLocation ? "Mi ubicación" : "Elige un lugar"}
                 </span>
               </span>
               {(geoAccuracyWarning || geoStatus === "outside") && !manualOrigin && (
-                <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                <AlertTriangle className="ml-auto h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
               )}
             </button>
 
@@ -113,7 +114,7 @@ export default function RoutePlannerPoints({
             >
               <span className="map-point-id map-point-destination" data-filled={!!destinationPoint} aria-hidden="true">B</span>
               <span className="min-w-0 flex-1"><span className="block">Destino</span>
-                <span className="ov-text-muted line-clamp-2 break-words text-[11px] font-medium leading-[14px]">{destinationPoint ? destinationPlaceLabel ?? "Marcado en mapa" : "Elige un lugar"}</span>
+                <span className="ov-text-muted line-clamp-2 break-words text-xs font-medium leading-4">{destinationPoint ? destinationPlaceLabel ?? "Marcado en mapa" : "Elige un lugar"}</span>
               </span>
             </button>
 
@@ -135,7 +136,7 @@ export default function RoutePlannerPoints({
               <button
                 type="button"
                 onClick={onCollapse}
-                className="ov-text-muted grid h-11 w-9 shrink-0 place-items-center rounded-lg transition hover:text-lima active:scale-[0.97]"
+                className="ov-text-muted grid h-11 w-11 shrink-0 place-items-center rounded-lg transition hover:text-lima active:scale-[0.97]"
                 aria-label="Colapsar origen y destino"
               >
                 <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
@@ -177,7 +178,7 @@ export default function RoutePlannerPoints({
           <button
             type="button"
             onClick={onDismissRequestedDestination}
-            className="ov-pill ov-text-muted grid h-7 w-7 shrink-0 place-items-center rounded-lg transition hover:opacity-80 active:scale-95"
+            className="ov-pill ov-text-muted -my-2 -mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-lg transition hover:opacity-80 active:scale-95"
             aria-label="Quitar destino sugerido"
           >
             <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">

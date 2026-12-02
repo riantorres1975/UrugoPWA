@@ -9,55 +9,29 @@ export default function MapError({ error, reset }: { error: Error & { digest?: s
     reportClientError(error, 'boundary', 'mapa');
   }, [error]);
 
+  // Mismo patrón visual que el estado de error de app/mapa/page.tsx
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        background: '#0c110a',
-        color: '#e8f2d8',
-        fontFamily: 'system-ui, sans-serif',
-        padding: '1rem',
-      }}
-    >
-      <div style={{ textAlign: 'center', maxWidth: 360 }}>
-        <p style={{ fontSize: '2rem', margin: '0 0 0.5rem' }}>🗺️</p>
-        <h1 style={{ margin: '0 0 0.75rem', fontSize: '1.25rem' }}>El mapa no pudo cargar</h1>
-        <p style={{ margin: '0 0 1.5rem', color: '#9cba74', fontSize: '0.9rem' }}>
-          Verifica tu conexión a internet e intenta de nuevo.
-        </p>
-        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button
-            onClick={reset}
-            style={{
-              padding: '0.5rem 1.25rem',
-              borderRadius: 8,
-              border: '1px solid #4a7c2f',
-              background: '#1e3a0f',
-              color: '#c8e6a0',
-              cursor: 'pointer',
-              fontSize: '0.9rem',
-            }}
-          >
-            Reintentar
-          </button>
-          <Link
-            href="/"
-            style={{
-              padding: '0.5rem 1.25rem',
-              borderRadius: 8,
-              border: '1px solid #4a7c2f',
-              background: 'transparent',
-              color: '#c8e6a0',
-              textDecoration: 'none',
-              fontSize: '0.9rem',
-            }}
-          >
-            Volver al inicio
-          </Link>
-        </div>
+    <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-4 bg-ink-900 px-6 text-center">
+      <p className="text-3xl" aria-hidden="true">🗺️</p>
+      <h1 className="font-display text-[18px] font-semibold text-white">El mapa no pudo cargar</h1>
+      <p className="max-w-sm text-[13px] leading-6 text-foreground/60">
+        Verifica tu conexión a internet e intenta de nuevo.
+      </p>
+      <div className="mt-2 flex flex-wrap justify-center gap-3">
+        <button
+          type="button"
+          onClick={reset}
+          className="inline-flex h-12 items-center rounded-xl bg-verde px-6 text-[13px] font-bold text-ink-900"
+        >
+          Reintentar
+        </button>
+        <Link
+          href="/"
+          className="inline-flex h-12 items-center rounded-xl border border-white/25 px-6 text-[13px] font-bold text-white"
+        >
+          Volver al inicio
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

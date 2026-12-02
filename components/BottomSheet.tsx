@@ -1,6 +1,6 @@
 "use client";
 
-import { type PointerEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 type SnapPoint = "mini" | "full";
 
@@ -43,10 +43,13 @@ export default function BottomSheet({
     onSnapChange?.(s);
   }, [onSnapChange]);
 
-  const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const pointerStartY = useRef<number | null>(null);
   const snapAtDragStart = useRef<SnapPoint>("mini");
+  // El arrastre vive en refs + rAF: sin setState por pointermove (gama baja).
+  const dragActive = useRef(false);
+  const dragOffsetRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
 
   // Cuando se abre en modo snap, empezar en mini
   useEffect(() => {
@@ -64,26 +67,48 @@ export default function BottomSheet({
     return () => { document.body.style.overflow = prev; };
   }, [desktop, open, snap, snapPoints]);
 
+  const DRAG_THRESHOLD_PX = 6; // por debajo de esto es un tap, no un arrastre
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if ((event.target as HTMLElement).closest("button")) return;
+    // En modo normal el botón de cerrar no inicia arrastre; en snap el título sí (tap vs arrastre por umbral).
+    if (!snapPoints && (event.target as HTMLElement).closest("button")) return;
     pointerStartY.current = event.clientY;
     snapAtDragStart.current = snap;
-    setIsDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
+    dragActive.current = false;
+    dragOffsetRef.current = 0;
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (pointerStartY.current === null) return;
     const diff = event.clientY - pointerStartY.current;
+    if (!dragActive.current) {
+      if (Math.abs(diff) < DRAG_THRESHOLD_PX) return;
+      dragActive.current = true;
+      setIsDragging(true);
+      // Captura solo al superar el umbral para que el click del botón siga funcionando en un tap.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const minOffset = snapPoints && snapAtDragStart.current === "mini" ? -180 : 0;
-    setDragOffset(Math.max(minOffset, Math.min(diff, 320)));
+    dragOffsetRef.current = Math.max(minOffset, Math.min(diff, 320));
+    if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const el = sheetRef.current;
+        if (el) el.style.transform = `translateY(calc(${miniTranslate} + ${dragOffsetRef.current}px))`;
+      });
+    }
   };
 
   const resetDrag = () => {
-    setIsDragging(false);
-    setDragOffset(0);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    dragActive.current = false;
+    dragOffsetRef.current = 0;
     pointerStartY.current = null;
+    setIsDragging(false);
   };
 
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
@@ -91,15 +116,18 @@ export default function BottomSheet({
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
-    if (snapPoints) {
-      if (snapAtDragStart.current === "mini") {
-        if (dragOffset < -60) setSnap("full");
-        else if (dragOffset > 60) onOpenChange(false);
+    if (dragActive.current) {
+      const dragOffset = dragOffsetRef.current;
+      if (snapPoints) {
+        if (snapAtDragStart.current === "mini") {
+          if (dragOffset < -60) setSnap("full");
+          else if (dragOffset > 60) onOpenChange(false);
+        } else {
+          if (dragOffset > 100) setSnap("mini");
+        }
       } else {
-        if (dragOffset > 100) setSnap("mini");
+        if (dragOffset > 120) onOpenChange(false);
       }
-    } else {
-      if (dragOffset > 120) onOpenChange(false);
     }
 
     resetDrag();
@@ -112,7 +140,12 @@ export default function BottomSheet({
   // translateY: cuando está mini, deslizar hasta que solo sobresalga miniHeight
   // La hoja mide 80dvh en full, así que en mini debe estar desplazada (80dvh - miniHeight) hacia abajo.
   const miniTranslate = isMini ? `calc(${sheetHeight} - ${miniHeight}px)` : "0px";
-  const baseTransform = open ? `translateY(calc(${miniTranslate} + ${dragOffset}px))` : "translateY(102%)";
+  const baseTransform = open ? `translateY(${miniTranslate})` : "translateY(102%)";
+
+  // Al soltar, devolver el transform al valor declarativo (la transición CSS anima desde la posición arrastrada).
+  useLayoutEffect(() => {
+    if (!isDragging && sheetRef.current) sheetRef.current.style.transform = baseTransform;
+  }, [baseTransform, isDragging]);
 
   useEffect(() => {
     if (!open) return;
@@ -215,7 +248,7 @@ export default function BottomSheet({
             /* En modo snap: la cabecera es solo el handle + contenido mini */
             <button
               type="button"
-              className="flex items-center gap-3"
+              className="flex min-h-11 w-full items-center gap-3"
               onClick={() => !isDragging && setSnap(snap === "mini" ? "full" : "mini")}
               aria-expanded={snap === "full"}
             >

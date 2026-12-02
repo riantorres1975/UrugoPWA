@@ -92,10 +92,6 @@
     letter-spacing: 0;
   }
 
-  .card-base {
-    @apply rounded-2xl border border-white/10 bg-[#0E1526] shadow-[0_4px_24px_rgba(0,212,170,0.08)] backdrop-blur-xl;
-  }
-
   /* Cursor crosshair sobre el lienzo del mapa cuando se espera marcar A o B */
   .mapboxgl-canvas.map-awaiting-pick {
     cursor: crosshair !important;
@@ -117,6 +113,11 @@
   outline-offset: 3px;
   box-shadow: 0 0 0 4px rgba(184, 232, 64, 0.18);
   scroll-margin: 80px;
+}
+
+/* Evita el destello blanco en iOS/overscroll antes de que pinte el body */
+html {
+  background: var(--background);
 }
 
 body {
@@ -408,9 +409,21 @@ body {
 .ov-border { border-color: var(--ov-border); }
 .ov-pill { background: var(--ov-pill-bg); }
 
+/* Atribución Mapbox/OSM: visible (requisito de licencia) pero discreta.
+   Se sube sobre el sheet mini en móvil para que no quede tapada. */
 .mapboxgl-ctrl-bottom-left,
 .mapboxgl-ctrl-bottom-right {
-  display: none;
+  z-index: 1;
+}
+.mapboxgl-ctrl-attrib.mapboxgl-compact {
+  margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)) 0;
+  min-height: 24px;
+}
+.mapboxgl-ctrl-attrib a { color: inherit; }
+@media (max-width: 1023px) {
+  .mapboxgl-ctrl-bottom-right {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ── Fondo gradiente verde aguacate ── */
@@ -453,12 +466,12 @@ body {
 /* ── Desktop sidebar shadow ── */
 @media (min-width: 768px) {
   /* Sombra lateral sutil hacia el mapa */
-  aside {
+  .map-sidebar {
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.40);
   }
 
   /* En desktop el scroll del sidebar debe ser suave */
-  aside [data-scroll] {
+  .map-sidebar [data-scroll] {
     scroll-behavior: smooth;
   }
 
