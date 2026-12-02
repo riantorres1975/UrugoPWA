@@ -1,6 +1,7 @@
 ﻿import { randomBytes } from "crypto";
 import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
+import { buildContentSecurityPolicy } from "./lib/content-security-policy.mjs";
 
 // In dev, use a fixed ID so the SW cache isn't busted on every hot reload.
 // In production, generate a fresh ID per build to force SW update.
@@ -9,7 +10,7 @@ const BUILD_ID = process.env.NODE_ENV === "development"
   : randomBytes(4).toString("hex");
 
 /** @type {import('next').NextConfig} */
-const securityHeaders = [
+const baseSecurityHeaders = [
   // Force HTTPS for 2 years, incluyendo subdominios. Permite preload en navegadores.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   // Prevent MIME-type sniffing
@@ -28,39 +29,22 @@ const securityHeaders = [
   // El filtro XSS heredado está deprecado y puede introducir vulnerabilidades;
   // la guía moderna (OWASP) es desactivarlo y confiar en el CSP.
   { key: "X-XSS-Protection", value: "0" },
-  // Content Security Policy — 'unsafe-inline' en script-src sigue siendo necesario: Next emite scripts
-  // inline (self.__next_f.push, payload RSC) cuyo contenido cambia por página, así que
-  // no se pueden cubrir con hashes estáticos, y un nonce obliga a render dinámico
-  // (rompe SSG/ISR de /ruta/*, blog, etc.). El script de tema ya es externo (/theme.js).
-  // Plan futuro: CSP con nonce solo para /admin vía proxy.ts
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      // React Fast Refresh uses eval() in development; production keeps it out.
-      // va.vercel-scripts.com: script de debug de Vercel Analytics (solo dev;
-      // en producción el script se sirve same-origin vía /_vercel/insights).
-      process.env.NODE_ENV === "development"
-        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
-        : "script-src 'self' 'unsafe-inline'",
-      "script-src-attr 'none'",
-      "style-src 'self' 'unsafe-inline'",
-      "font-src 'self'",
-      "img-src 'self' data: blob: https://*.mapbox.com https://*.mapbox.cn https://api.mapbox.com",
-      "connect-src 'self' https://*.mapbox.com https://api.mapbox.com",
-      "worker-src 'self' blob:",
-      "frame-src 'none'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "object-src 'none'",
-      "manifest-src 'self'",
-      "upgrade-insecure-requests",
-    ].join("; ")
-  }
+];
+
+// CSP global: 'unsafe-inline' en script-src es necesario porque Next inyecta scripts inline
+// (self.__next_f.push, payload RSC) con contenido distinto por página; no se pueden cubrir con
+// hashes estáticos, y un nonce obliga a render dinámico (rompe SSG/ISR de /ruta/*, blog, etc.).
+// /admin queda excluido: es dinámico y proxy.ts le asigna una CSP propia con nonce por petición.
+const securityHeaders = [
+  ...baseSecurityHeaders,
+  { key: "Content-Security-Policy", value: buildContentSecurityPolicy() }
 ];
 
 const nextConfig = {
+  // BotID solo existe en Vercel (VERCEL=1 en el build): el cliente solo debe cargar su desafío allí.
+  env: {
+    NEXT_PUBLIC_BOTID_ENABLED: process.env.VERCEL === "1" ? "1" : ""
+  },
   productionBrowserSourceMaps: false,
   experimental: {
     sri: { algorithm: "sha384" }
@@ -98,8 +82,13 @@ const nextConfig = {
         ]
       },
       {
-        source: "/(.*)",
+        // Todo excepto /admin (ver comentario en securityHeaders).
+        source: "/((?!admin(?:/|$)).*)",
         headers: securityHeaders
+      },
+      {
+        source: "/admin/:path*",
+        headers: baseSecurityHeaders
       },
       {
         source: "/apoyar/mi-aporte",

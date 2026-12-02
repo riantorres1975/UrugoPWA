@@ -1,5 +1,6 @@
 import { isVersionConflict } from "@/lib/database-errors";
 import { NextRequest } from "next/server";
+import { rejectBot } from "@/lib/bot-protection";
 import { revalidatePath } from "next/cache";
 import { hashSupportCode } from "@/lib/support-access-server";
 import { normalizeSupportCode, parseSupportPrivacy, type SupportReceipt } from "@/lib/support-management";
@@ -11,6 +12,8 @@ const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-r
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) return new Response(null, { status: 403, headers });
   if (!hasJsonContentType(request)) return new Response(null, { status: 415, headers });
+  const botResponse = await rejectBot(headers);
+  if (botResponse) return botResponse;
   if (!(await rateLimit(`support-access:${getClientIp(request)}`, 30, 900_000, { failClosed: true }))) return Response.json({ error: "Espera unos minutos antes de volver a consultar." }, { status: 429, headers });
   let raw: unknown;
   try { raw = await readJsonBodyWithLimit(request, 2000); }
