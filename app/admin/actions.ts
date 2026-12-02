@@ -35,6 +35,7 @@ function refreshRouteViews(routeId: number) {
   revalidatePath(`/admin/routes/${routeId}`);
   revalidatePath("/api/v1/routes");
   revalidatePath("/api/rutas-polyline");
+  revalidatePath("/api/journeys/freshness");
   revalidatePath("/mapa");
 }
 

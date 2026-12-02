@@ -47,3 +47,5 @@ next-env.d.ts
 
 # data files are now maintained directly via the debug route editor
 # run `pnpm pipeline:rutas` manually to regenerate from source GeoJSON if needed
+
+.vercel

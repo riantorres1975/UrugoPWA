@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  haversineMeters,
   isAccurateEnoughForAutomaticOrigin,
   isWithinUruapanServiceArea,
 } from "@/lib/geo";
@@ -13,10 +12,6 @@ export type UserLocationFix = {
   location: Coordinates;
   accuracyM: number;
 };
-
-// Por debajo de esto el GPS solo "tiembla": no vale un render de toda la página.
-const MIN_MOVEMENT_M = 10;
-const MIN_ACCURACY_CHANGE_M = 10;
 
 /**
  * `continuous` (modo viaje) mantiene un watchPosition de alta precisión. Fuera
@@ -30,7 +25,6 @@ export function useUruapanGeolocation(disabled = false, continuous = false) {
   const [accuracyWarning, setAccuracyWarning] = useState(false);
   const [locationAccuracyM, setLocationAccuracyM] = useState<number | null>(null);
   const liveLocationRef = useRef<Coordinates | null>(null);
-  const lastFixRef = useRef<UserLocationFix | null>(null);
   const hasOriginFixRef = useRef(false);
   const liveLocationListenersRef = useRef(new Set<(location: Coordinates) => void>());
 
@@ -49,7 +43,6 @@ export function useUruapanGeolocation(disabled = false, continuous = false) {
   }, []);
 
   const markOutside = useCallback(() => {
-    lastFixRef.current = null;
     setUserLocation(null);
     setLiveLocation(null);
     liveLocationRef.current = null;
@@ -65,7 +58,6 @@ export function useUruapanGeolocation(disabled = false, continuous = false) {
     const accuracyM = position.coords.accuracy;
 
     if (!isAccurateEnoughForAutomaticOrigin(accuracyM)) {
-      lastFixRef.current = null;
       setAccuracyWarning(true);
       setLocationAccuracyM(accuracyM);
       setStatus("inaccurate");
@@ -74,7 +66,6 @@ export function useUruapanGeolocation(disabled = false, continuous = false) {
 
     if (!isWithinUruapanServiceArea(coords)) {
       if (!updateOrigin && liveLocationRef.current) {
-        lastFixRef.current = null;
         setAccuracyWarning(false);
         setStatus("outside");
         return null;
@@ -83,20 +74,10 @@ export function useUruapanGeolocation(disabled = false, continuous = false) {
       return null;
     }
 
+    // ponytail: sin filtro de "temblor" del GPS: el modo viaje cuenta lecturas
+    // seguidas (p. ej. 3 para confirmar "fuera del recorrido") y fuera de él el
+    // watch ya se detiene tras el primer fix.
     const fix = { location: coords, accuracyM } satisfies UserLocationFix;
-    const last = lastFixRef.current;
-    if (
-      !updateOrigin
-      && last
-      // Un movimiento menor que la precisión reportada es ruido; con buena señal
-      // (precisión < 10 m) se respeta para no retrasar avisos como "Llegaste".
-      && haversineMeters(last.location, coords) < Math.min(MIN_MOVEMENT_M, accuracyM)
-      && Math.abs(last.accuracyM - accuracyM) < MIN_ACCURACY_CHANGE_M
-    ) {
-      return fix;
-    }
-
-    lastFixRef.current = fix;
     publishLiveLocation(coords);
     setAccuracyWarning(false);
     setLocationAccuracyM(accuracyM);
