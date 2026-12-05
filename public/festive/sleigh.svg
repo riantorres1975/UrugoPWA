@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 60">
+  <!-- Mira a la izquierda: renos delante, trineo con Santa detrás. -->
+  <g id="r" fill="#8a5a33" stroke="#8a5a33" stroke-linecap="round">
+    <ellipse cx="30" cy="34" rx="15" ry="7.5" stroke="none"/>
+    <path d="M19 33 13 21l5-2 7 11z" stroke="none"/>
+    <ellipse cx="10.5" cy="19.5" rx="6.5" ry="4" stroke="none"/>
+    <path d="M15 17l2-4" stroke-width="2.4"/>
+    <path d="M12 16 13 5M13 10 8 6M13 8l4-4" fill="none" stroke="#5c3a1e" stroke-width="1.8"/>
+    <path d="M21 39 13 47M24 40l-3 11M38 39l7 9M41 38l3 12" fill="none" stroke-width="3"/>
+    <path d="M45 32l4-3" stroke-width="2.2"/>
+  </g>
+  <circle cx="4.5" cy="20" r="2.4" fill="#ff3b4f"/>
+  <use href="#r" x="54"/>
+  <circle cx="58.5" cy="20" r="1.4" fill="#2b1a0e"/>
+  <!-- Arneses y riendas -->
+  <path d="M44 33h16M98 33h30M148 22 128 31 72 22" fill="none" stroke="#e8b931" stroke-width="1.4"/>
+  <!-- Costal de regalos -->
+  <circle cx="183" cy="22" r="11" fill="#7b4a26"/>
+  <path d="M176 13q7 4 14 0" fill="none" stroke="#5c3a1e" stroke-width="2"/>
+  <!-- Santa sentado -->
+  <ellipse cx="160" cy="27" rx="13" ry="11" fill="#d62839"/>
+  <path d="M147 27q-2-4 2-5l3 4z" fill="#d62839"/>
+  <circle cx="155" cy="12" r="6.5" fill="#f2c7a5"/>
+  <path d="M149 13q0 10 6 11 6-1 6-11-3 3-6 3t-6-3z" fill="#f6f3ee"/>
+  <path d="M148 8q6-11 15-3 3 3 6 7l-4 1-3-4q-4-2-14-1z" fill="#d62839"/>
+  <rect x="147.5" y="6.5" width="15" height="4" rx="2" fill="#f6f3ee"/>
+  <circle cx="168" cy="13" r="2.4" fill="#f6f3ee"/>
+  <circle cx="152.5" cy="11.5" r="1" fill="#2b1a0e"/>
+  <!-- Trineo (tapa la parte baja de Santa) -->
+  <path d="M124 30h62q10 0 10-12 5 13-2 26h-60q-10 0-10-14z" fill="#c41e3a"/>
+  <path d="M128 33h60" stroke="#e8b931" stroke-width="2"/>
+  <path d="M134 44v8M180 44v8" stroke="#e8b931" stroke-width="2.4"/>
+  <path d="M116 52h76q10 0 12-9" fill="none" stroke="#e8b931" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -67,12 +67,12 @@ export default function FestiveSeason() {
 
   return (
     <>
+      <div className="festive-lights" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => (
+          <span key={i} style={{ "--c": LIGHT_COLORS[i % LIGHT_COLORS.length], "--d": `${(i % 3) * 0.6}s` } as React.CSSProperties} />
+        ))}
+      </div>
       <div className="festive-layer" aria-hidden="true">
-        <div className="festive-lights">
-          {Array.from({ length: 18 }, (_, i) => (
-            <span key={i} style={{ "--c": LIGHT_COLORS[i % LIGHT_COLORS.length], "--d": `${(i % 3) * 0.6}s` } as React.CSSProperties} />
-          ))}
-        </div>
         {!still && Array.from({ length: flakes }, (_, i) => (
           <span
             key={i}
@@ -87,7 +87,7 @@ export default function FestiveSeason() {
             {i % 3 === 0 ? "❄" : "•"}
           </span>
         ))}
-        {!still && !lite && <span className="festive-sleigh">🦌🦌🛷🎅</span>}
+        {!still && !lite && <span className="festive-sleigh" />}
       </div>
       {greeting && pathname === "/" && (
         <div className="festive-greeting" role="status">

@@ -13,6 +13,7 @@
 .festive-lights {
   position: fixed;
   z-index: 60;
+  pointer-events: none;
   top: env(safe-area-inset-top, 0px);
   left: -2%;
   right: -2%;
@@ -67,13 +68,14 @@
   100% { transform: translate3d(-2vw, 110vh, 0); }
 }
 
-/* Renos: cruzan de derecha a izquierda (los emoji miran a la izquierda) cada ~40 s */
+/* Renos y trineo (SVG, miran a la izquierda): cruzan de derecha a izquierda cada ~40 s */
 .festive-sleigh {
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 56px);
   left: 100%;
-  font-size: 26px;
-  white-space: nowrap;
+  width: 150px;
+  height: 43px;
+  background: url("/festive/sleigh.svg") center / contain no-repeat;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
   animation: festive-sleigh 40s linear 4s infinite;
 }
