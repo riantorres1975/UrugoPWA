@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
+import FestiveSeason from "@/components/FestiveSeason";
 import PWARegistrar from "@/components/PWARegistrar";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import AdaptiveTheme from "@/components/AdaptiveTheme";
@@ -114,6 +115,7 @@ export default function RootLayout({
         <PWAInstallBanner />
         <ClientErrorReporter />
         {children}
+        <FestiveSeason />
         <PrivacySafeAnalytics />
       </body>
     </html>

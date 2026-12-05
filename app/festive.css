@@ -1,0 +1,142 @@
+/* Decoración de temporada (components/FestiveSeason.tsx). Solo con html.festive / dentro de .festive-layer. */
+
+/* Por detrás de los controles del mapa (z-20) y por encima del lienzo. */
+.festive-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Tira de luces */
+.festive-lights {
+  position: fixed;
+  z-index: 60;
+  top: env(safe-area-inset-top, 0px);
+  left: -2%;
+  right: -2%;
+  height: 22px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: radial-gradient(120% 14px at 50% -6px, transparent 9px, #2a3a2b 10px, #2a3a2b 11px, transparent 12px) 0 0 / 5.55% 22px repeat-x;
+}
+.festive-lights span {
+  position: relative;
+  width: 8px;
+  height: 12px;
+  margin-top: 7px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--c);
+  box-shadow: 0 0 6px 2px var(--c);
+  animation: festive-twinkle 1.8s ease-in-out var(--d) infinite;
+}
+.festive-lights span::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3b4a3c;
+}
+.festive-lights span:nth-child(even) { margin-top: 10px; }
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px 3px var(--c); }
+  50% { opacity: .35; box-shadow: 0 0 2px 0 var(--c); }
+}
+
+/* Nieve */
+.festive-flake {
+  position: absolute;
+  top: -5vh;
+  left: var(--x);
+  color: #fff;
+  font-size: calc(14px * var(--s));
+  line-height: 1;
+  opacity: .8;
+  text-shadow: 0 0 4px rgba(0, 0, 0, .25);
+  animation: festive-fall var(--t) linear var(--w) infinite;
+  will-change: transform;
+}
+@keyframes festive-fall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(3vw, 55vh, 0); }
+  100% { transform: translate3d(-2vw, 110vh, 0); }
+}
+
+/* Renos: cruzan de derecha a izquierda (los emoji miran a la izquierda) cada ~40 s */
+.festive-sleigh {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 56px);
+  left: 100%;
+  font-size: 26px;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+  animation: festive-sleigh 40s linear 4s infinite;
+}
+@keyframes festive-sleigh {
+  0% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  22% { transform: translate3d(calc(-100vw - 100%), -24px, 0) rotate(-4deg); }
+  100% { transform: translate3d(calc(-100vw - 100%), -24px, 0) rotate(-4deg); }
+}
+
+/* Gorro de Santa sobre el logo */
+html.festive .site-brand,
+html.festive .map-brand-mark { position: relative; }
+html.festive .site-brand::after,
+html.festive .map-brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -8px;
+  width: 30px;
+  height: 26px;
+  background: url("/festive/santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+html.festive .map-brand-mark::after { top: -11px; left: -9px; width: 24px; height: 21px; }
+@media (min-width: 1024px) {
+  html.festive .map-brand-mark::after { top: -13px; left: -10px; width: 32px; height: 28px; }
+}
+
+/* Saludo (solo portada) */
+.festive-greeting {
+  position: fixed;
+  z-index: 45;
+  left: 12px;
+  right: 12px;
+  top: calc(78px + env(safe-area-inset-top, 0px));
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid #3e5240;
+  border-radius: 16px;
+  background: rgba(14, 23, 16, .96);
+  color: #f6f3ee;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.festive-greeting > span { font-size: 22px; }
+.festive-greeting p { flex: 1; margin: 0; }
+.festive-greeting button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: #d4f977;
+  font-weight: 700;
+  font-size: 13px;
+}
+.festive-greeting button:focus-visible { outline: 2px solid #d4f977; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-lights span { animation: none; }
+}
