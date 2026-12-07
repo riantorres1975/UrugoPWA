@@ -41,7 +41,7 @@ test("permite reemplazar el GPS por un origen manual visible", async ({ page, co
   await expect(manualOriginButton).toBeHidden();
 });
 
-test("ir a mi ubicación actualiza el origen y las rutas cercanas", async ({ page, context }) => {
+test("ir a mi ubicación solo centra el mapa, sin resaltar rutas cercanas", async ({ page, context }) => {
   await context.setGeolocation({ longitude: -102.06303, latitude: 19.42101 });
   await context.grantPermissions(["geolocation"]);
   await page.addInitScript(() => localStorage.setItem("rutas-uru-onboarded", "1"));
@@ -49,12 +49,13 @@ test("ir a mi ubicación actualiza el origen y las rutas cercanas", async ({ pag
 
   await page.getByRole("button", { name: "Ir a mi ubicación" }).click();
 
-  await expect(page.getByText(/ruta[s]? cercana[s]? a ti/i).first()).toBeVisible();
   const gpsAccuracy = page.getByText(/GPS ±\d+ m/).first();
   await expect(gpsAccuracy).toBeHidden();
   await page.getByRole("button", { name: /^Rutas \d+, ver rutas disponibles$/ }).click();
-  await expect(page.getByRole("dialog", { name: "Selecciona una ruta" })
-    .getByText("Cercanas a ti", { exact: true })).toBeVisible();
+  const routeSheet = page.getByRole("dialog", { name: "Selecciona una ruta" });
+  await expect(routeSheet.getByRole("heading", { name: "Rutas disponibles" })).toBeVisible();
+  await expect(routeSheet.getByText("Cercanas a ti", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/ruta[s]? cercana[s]? a ti/i)).toHaveCount(0);
 });
 
 test("monta una sola interfaz del mapa al cambiar de tamaño", async ({ page }) => {

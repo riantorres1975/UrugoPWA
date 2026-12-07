@@ -1547,7 +1547,6 @@ function MapPage({ initialSearch }: { initialSearch: string }) {
         ) : (
           <MapView
             routes={mapRoutes}
-            nearbyRoutePaths={polylineRoutes}
             nearbyFocusPoint={nearbyRequested ? userLocation : null}
             transferFocus={transferFocus}
             journeyFocus={journeyFocus}
@@ -1573,7 +1572,6 @@ function MapPage({ initialSearch }: { initialSearch: string }) {
             hoveredRouteId={hoveredRouteId}
             onMapPick={handleMapPick}
             onSelectRoute={handleSelectRoute}
-            onNearbyRoutesFound={handleNearbyRoutesFound}
             onRequestLocation={handleRequestMapLocation}
           />
         )}

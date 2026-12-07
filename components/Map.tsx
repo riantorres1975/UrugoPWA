@@ -18,7 +18,6 @@ import type { Coordinates, RouteData } from "@/lib/types";
 import type { JourneyWalking } from "@/lib/journey-walking";
 import { haversineMeters } from "@/lib/geo";
 import { getSafeCameraPadding, type CameraPadding } from "@/lib/map-camera";
-import { findNearbyRouteIds, type NearbyRoutePath } from "@/lib/nearby-routes";
 import type { TripJourney, TripProgress } from "@/lib/trip-mode";
 import {
   getTripMarkerAnimationDuration,
@@ -179,7 +178,6 @@ function setUserLocationLayerVisibility(map: mapboxgl.Map, visible: boolean) {
 type MapProps = {
   journeyFocus?: { request: number; coordinates: Coordinates[]; label: string; tripKey: string | null } | null;
   routes: RouteData[];
-  nearbyRoutePaths: NearbyRoutePath[];
   nearbyFocusPoint?: Coordinates | null;
   transferFocus?: { key: string; request: number; tripKey: string | null } | null;
   userLocationPoint?: Coordinates | null;
@@ -205,7 +203,6 @@ type MapProps = {
   hoveredRouteId?: number | null;
   onMapPick: (point: [number, number]) => void;
   onSelectRoute: (routeId: number) => void;
-  onNearbyRoutesFound: (routeIds: number[]) => void;
   onRequestLocation: () => Promise<{ location: Coordinates; accuracyM: number } | null>;
 };
 
@@ -972,7 +969,6 @@ function clearAllDebugLayers(map: mapboxgl.Map) {
 function MapComponent({
   journeyFocus = null,
   routes,
-  nearbyRoutePaths,
   nearbyFocusPoint = null,
   transferFocus = null,
   userLocationPoint = null,
@@ -997,7 +993,6 @@ function MapComponent({
   hoveredRouteId = null,
   onMapPick,
   onSelectRoute,
-  onNearbyRoutesFound,
   onRequestLocation,
 }: MapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -1009,7 +1004,6 @@ function MapComponent({
   const [overviewTransferFocus, setOverviewTransferFocus] = useState<number | null>(null);
   const [resumedJourneyFocus, setResumedJourneyFocus] = useState<number | null>(null);
   const routesRef = useRef(routes);
-  const nearbyRoutePathsRef = useRef(nearbyRoutePaths);
   const selectedRouteIdRef = useRef(selectedRouteId);
   const suggestedRouteIdsRef = useRef(suggestedRouteIds);
   const bestSuggestedRouteIdRef = useRef(bestSuggestedRouteId);
@@ -1033,7 +1027,6 @@ function MapComponent({
   const prevDestinationRef = useRef<[number, number] | null>(null);
   const originPointRef = useRef(originPoint);
   const destinationPointRef = useRef(destinationPoint);
-  const onNearbyRoutesFoundRef = useRef(onNearbyRoutesFound);
   const showTelefericoRef = useRef(showTeleferico);
   const telefericoGeoJSONRef = useRef<any>(null);
   const arrowSegmentsRef = useRef(arrowSegments);
@@ -1132,9 +1125,6 @@ function MapComponent({
     routesRef.current = routes;
   }, [routes]);
 
-  useEffect(() => {
-    nearbyRoutePathsRef.current = nearbyRoutePaths;
-  }, [nearbyRoutePaths]);
 
   useEffect(() => {
     selectedRouteIdRef.current = selectedRouteId;
@@ -1172,9 +1162,6 @@ function MapComponent({
     onMapPickRef.current = onMapPick;
   }, [onMapPick]);
 
-  useEffect(() => {
-    onNearbyRoutesFoundRef.current = onNearbyRoutesFound;
-  }, [onNearbyRoutesFound]);
 
   useEffect(() => {
     showTelefericoRef.current = showTeleferico;
@@ -2124,7 +2111,6 @@ function MapComponent({
     }
     if (!fix) return;
 
-    onNearbyRoutesFoundRef.current(findNearbyRouteIds(nearbyRoutePathsRef.current, fix.location));
     map.flyTo({
       center: fix.location,
       zoom: 15.5,
