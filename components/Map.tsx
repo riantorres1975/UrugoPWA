@@ -2272,8 +2272,9 @@ function MapComponent({
       </div>
 
       {/* Zoom +/− móvil: abajo a la derecha, sobre la atribución y la barra inferior. Se oculta en
-          modo viaje (el panel de viaje ocupa la parte baja). Desktop usa NavigationControl. */}
-      {!tripModeActive && <div className="map-zoom ov-panel ov-border absolute z-20 flex flex-col overflow-hidden rounded-xl border shadow-soft md:hidden" role="group" aria-label="Zoom del mapa">
+          modo viaje y con un viaje seleccionado (su tarjeta y "Ver todo el viaje" ocupan ese
+          espacio; se puede pellizcar). Desktop usa NavigationControl. */}
+      {!tripModeActive && !(selectedRouteSegment?.length || selectedTransfer) && <div className="map-zoom ov-panel ov-border absolute z-20 flex flex-col overflow-hidden rounded-xl border shadow-soft md:hidden" role="group" aria-label="Zoom del mapa">
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn({ duration: 200 })}
