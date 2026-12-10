@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 60">
+  <!-- Dos renos mirando a la derecha; las riendas salen por la izquierda hacia el trineo. -->
+  <g transform="matrix(-1 0 0 1 112 0)">
+    <g id="r" fill="#8a5a33" stroke="#8a5a33" stroke-linecap="round">
+      <ellipse cx="30" cy="34" rx="15" ry="7.5" stroke="none"/>
+      <path d="M19 33 13 21l5-2 7 11z" stroke="none"/>
+      <ellipse cx="10.5" cy="19.5" rx="6.5" ry="4" stroke="none"/>
+      <path d="M15 17l2-4" stroke-width="2.4"/>
+      <path d="M12 16 13 5M13 10 8 6M13 8l4-4" fill="none" stroke="#5c3a1e" stroke-width="1.8"/>
+      <path d="M21 39 13 47M24 40l-3 11M38 39l7 9M41 38l3 12" fill="none" stroke-width="3"/>
+      <path d="M45 32l4-3" stroke-width="2.2"/>
+    </g>
+    <circle cx="4.5" cy="20" r="2.4" fill="#ff3b4f"/>
+    <use href="#r" x="54"/>
+    <circle cx="58.5" cy="20" r="1.4" fill="#2b1a0e"/>
+    <path d="M44 33h16M98 33h14" fill="none" stroke="#e8b931" stroke-width="1.4"/>
+  </g>
+</svg>

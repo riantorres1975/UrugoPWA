@@ -68,21 +68,52 @@
   100% { transform: translate3d(-2vw, 110vh, 0); }
 }
 
-/* Renos y trineo (SVG, miran a la izquierda): cruzan de derecha a izquierda cada ~40 s */
+/* Trineo con renos: cruza de izquierda a derecha cada ~40 s */
 .festive-sleigh {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 56px);
-  left: 100%;
-  width: 182px;
-  height: 52px;
-  background: url("/festive/sleigh.svg") center / contain no-repeat;
+  top: calc(env(safe-area-inset-top, 0px) + 96px); /* debajo del encabezado de la portada */
+  left: 0;
+  display: flex;
+  align-items: flex-end;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+  transform: translateX(-100%);
   animation: festive-sleigh 40s linear 4s infinite;
 }
+.festive-sleigh img:first-child { width: 78px; height: 78px; }
+.festive-sleigh img:last-child { width: 84px; height: 45px; margin: 0 0 14px -6px; }
 @keyframes festive-sleigh {
-  0% { transform: translate3d(0, 0, 0) rotate(-4deg); }
-  22% { transform: translate3d(calc(-100vw - 100%), -24px, 0) rotate(-4deg); }
-  100% { transform: translate3d(calc(-100vw - 100%), -24px, 0) rotate(-4deg); }
+  0% { transform: translate3d(-100%, 0, 0) rotate(3deg); }
+  22% { transform: translate3d(100vw, -24px, 0) rotate(3deg); }
+  100% { transform: translate3d(100vw, -24px, 0) rotate(3deg); }
+}
+
+/* Personaje que se asoma desde un borde. El contenedor gira para que "abajo" apunte
+   hacia el borde (data-edge); la imagen sube/baja en su eje local. Caja 110x132. */
+.festive-peek {
+  position: absolute;
+  width: 110px;
+  height: 132px;
+}
+/* No se asoma sobre diálogos modales (tutorial, hojas). */
+body:has([aria-modal="true"]) .festive-peek { display: none; }
+.festive-peek[data-edge="bottom"] { bottom: 0; left: var(--at); }
+.festive-peek[data-edge="left"] { left: 11px; top: var(--at); transform: rotate(90deg); }
+.festive-peek[data-edge="right"] { right: 11px; top: var(--at); transform: rotate(-90deg); }
+.festive-peek img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translateY(100%);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .4));
+  animation: festive-peek 14s ease-in-out 3s infinite;
+}
+@keyframes festive-peek {
+  0%, 52% { transform: translateY(100%); }
+  62% { transform: translateY(14%); }
+  68% { transform: translateY(18%) rotate(-5deg); }
+  74% { transform: translateY(14%) rotate(4deg); }
+  84% { transform: translateY(14%); }
+  94%, 100% { transform: translateY(100%); }
 }
 
 /* Gorro de Santa sobre el logo */

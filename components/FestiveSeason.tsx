@@ -6,6 +6,15 @@ import "@/app/festive.css";
 
 const OFF_KEY = "urugo-festive-off";
 const GREETING_KEY = "urugo-festive-greeting";
+// Bordes por los que se asoma el personaje, en orden; "at" = posición a lo largo del borde.
+// ponytail: posiciones fijas que libran encabezado, barra inferior y zoom del mapa.
+const PEEKS = [
+  { edge: "bottom", at: "4%" },
+  { edge: "right", at: "36%" },
+  { edge: "left", at: "52%" },
+  { edge: "right", at: "50%" },
+  { edge: "left", at: "34%" },
+] as const;
 const LIGHT_COLORS = ["#ff3b4f", "#ffd447", "#3ddc84", "#4fa8ff", "#d4f977", "#ff8a3d"];
 
 /** Temporada: 1 de diciembre al 6 de enero (Día de Reyes), con la hora local del usuario. */
@@ -32,7 +41,7 @@ function readClientMode(): string {
 }
 
 /**
- * Decoración de temporada: gorro en el logo (CSS en html.festive), nieve, luces y renos.
+ * Decoración de temporada: gorro en el logo (CSS en html.festive), nieve, luces, trineo y un personaje que se asoma por los bordes.
  * Todo es aria-hidden y pointer-events:none; se apaga solo fuera de temporada.
  */
 export default function FestiveSeason() {
@@ -40,6 +49,7 @@ export default function FestiveSeason() {
   const snapshot = useSyncExternalStore(noopSubscribe, readClientMode, () => "");
   const [off, setOff] = useState(false);
   const [greetingClosed, setGreetingClosed] = useState(false);
+  const [peek, setPeek] = useState(0);
   const active = snapshot !== "" && !off;
 
   useEffect(() => {
@@ -87,7 +97,22 @@ export default function FestiveSeason() {
             {i % 3 === 0 ? "❄" : "•"}
           </span>
         ))}
-        {!still && !lite && <span className="festive-sleigh" />}
+        {!still && !lite && (
+          <div className="festive-sleigh">
+            {/* eslint-disable-next-line @next/next/no-img-element -- decorativa, ya optimizada */}
+            <img src="/festive/grinch-sleigh.webp" alt="" width={78} height={78} decoding="async" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- decorativa */}
+            <img src="/festive/reindeer.svg" alt="" width={84} height={45} decoding="async" />
+          </div>
+        )}
+        {!still && (
+          <div className="festive-peek" data-edge={PEEKS[peek].edge} style={{ "--at": PEEKS[peek].at } as React.CSSProperties}>
+            {/* Cambia de borde al reiniciar la animación, cuando ya está escondido. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- decorativa, 16 KB, ya optimizada */}
+            <img src="/festive/grinch.webp" alt="" width={110} height={132} decoding="async"
+              onAnimationIteration={() => setPeek((p) => (p + 1) % PEEKS.length)} />
+          </div>
+        )}
       </div>
       {greeting && pathname === "/" && (
         <div className="festive-greeting" role="status">
