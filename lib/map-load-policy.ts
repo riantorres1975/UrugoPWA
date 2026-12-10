@@ -16,8 +16,9 @@ type MapLoadContext = {
 const MOBILE_AUTO_LOAD_DELAY_MS = 3200;
 const DESKTOP_AUTO_LOAD_DELAY_MS = 250;
 const CONSTRAINED_EFFECTIVE_TYPES = new Set(["slow-2g", "2g", "3g"]);
-// Evaluar mapbox-gl (~1.8 MB de JS) congela varios segundos un equipo con poca
-// RAM; ahí el mapa se monta solo al tocarlo o cuando hay un resultado que ver.
+// Con poca RAM o red lenta el mapa igual se monta solo, pero más tarde, para que la
+// interfaz responda primero. Solo "Ahorro de datos" u offline esperan al toque.
+const SLOW_AUTO_LOAD_DELAY_MS = 4500;
 const LOW_MEMORY_GB = 4;
 
 export function isMapConnectionConstrained(connection?: MapNetworkInformation) {
@@ -41,7 +42,8 @@ export function getMapAutoLoadDelay({
   isOnline,
 }: MapLoadContext): number | null {
   if (hasSharedState) return 0;
-  if (!isOnline || isMapConnectionConstrained(connection)) return null;
-  if (typeof deviceMemory === "number" && deviceMemory <= LOW_MEMORY_GB) return null;
+  if (!isOnline || connection?.saveData) return null;
+  if (isMapConnectionConstrained(connection)) return SLOW_AUTO_LOAD_DELAY_MS;
+  if (typeof deviceMemory === "number" && deviceMemory <= LOW_MEMORY_GB) return SLOW_AUTO_LOAD_DELAY_MS;
   return isMobile ? MOBILE_AUTO_LOAD_DELAY_MS : DESKTOP_AUTO_LOAD_DELAY_MS;
 }

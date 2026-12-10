@@ -99,7 +99,7 @@ test("respeta ahorro de datos hasta que el usuario activa el mapa", async ({ pag
 
   const activateMap = page.getByRole("button", { name: "Activar mapa interactivo" });
   await expect(activateMap).toBeVisible();
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(5000);
   await expect(activateMap).toBeVisible();
 
   await activateMap.click();

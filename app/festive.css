@@ -73,8 +73,8 @@
   position: absolute;
   top: calc(env(safe-area-inset-top, 0px) + 56px);
   left: 100%;
-  width: 150px;
-  height: 43px;
+  width: 182px;
+  height: 52px;
   background: url("/festive/sleigh.svg") center / contain no-repeat;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
   animation: festive-sleigh 40s linear 4s infinite;

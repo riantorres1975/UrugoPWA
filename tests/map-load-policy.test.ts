@@ -27,12 +27,12 @@ describe("map-load-policy", () => {
   ])("considera restringida la conexión $effectiveType", (connection) => {
     expect(isMapConnectionConstrained(connection)).toBe(true);
     expect(shouldPreloadMap({ ...fastMobile, connection })).toBe(false);
-    expect(getMapAutoLoadDelay({ ...fastMobile, connection })).toBeNull();
+    expect(getMapAutoLoadDelay({ ...fastMobile, connection })).toBe(connection.saveData ? null : 4500);
   });
 
-  it("no monta solo el mapa en equipos con 4 GB de RAM o menos, pero sí lo precarga", () => {
-    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 4 })).toBeNull();
-    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 2 })).toBeNull();
+  it("monta el mapa más tarde en equipos con 4 GB de RAM o menos", () => {
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 4 })).toBe(4500);
+    expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 2 })).toBe(4500);
     expect(shouldPreloadMap({ ...fastMobile, deviceMemory: 2 })).toBe(true);
     expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 8 })).toBe(3200);
     expect(getMapAutoLoadDelay({ ...fastMobile, deviceMemory: 2, hasSharedState: true })).toBe(0);
